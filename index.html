@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Moon Wallet</title>
+<style>
+:root{
+  --bg:#17212b; --bg2:#232e3c; --bg3:#2b3a4a; --bg4:#364a5c;
+  --text:#ffffff; --text2:#7b8a97; --text3:#556370;
+  --accent:#5288c1; --accent2:#4a7ab0;
+  --green:#4caf50; --red:#f44336; --yellow:#ffb74d;
+  --border:#2b3a4a;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+  font-size:15px; line-height:1.4;
+}
+#app{
+  max-width:480px; margin:0 auto; height:100vh;
+  display:flex; flex-direction:column; position:relative;
+  background:var(--bg); overflow:hidden;
+}
+/* ===== HEADER ===== */
+.header{
+  height:56px; display:flex; align-items:center; padding:0 8px;
+  background:var(--bg2); border-bottom:1px solid var(--border);
+  flex-shrink:0; gap:4px;
+}
+.header h1{
+  font-size:17px; font-weight:600; margin:0; flex:1;
+  text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.icon-btn{
+  width:40px; height:40px; border:none; background:transparent;
+  color:var(--text); font-size:20px; cursor:pointer; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .15s;
+}
+.icon-btn:hover{background:var(--bg3)}
+.icon-btn:active{background:var(--bg4)}
+.icon-btn:disabled{opacity:.4; cursor:default}
+/* ===== MAIN ===== */
+.main{
+  flex:1; overflow-y:auto; overflow-x:hidden; padding:12px;
+  -webkit-overflow-scrolling:touch;
+}
+.main::-webkit-scrollbar{width:6px}
+.main::-webkit-scrollbar-thumb{background:var(--bg4); border-radius:3px}
+/* ===== TABBAR ===== */
+.tabbar{
+  height:56px; display:flex; background:var(--bg2);
+  border-top:1px solid var(--border); flex-shrink:0;
+}
+.tab{
+  flex:1; background:none; border:none; color:var(--text2);
+  cursor:pointer; font-size:11px; padding:6px 0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px; transition:color .15s; position:relative;
+}
+.tab .tab-icon{font-size:20px; line-height:1}
+.tab.active{color:var(--accent)}
+.tab:active{background:var(--bg3)}
+/* ===== CARDS ===== */
+.card{
+  background:var(--bg2); border-radius:12px; padding:14px;
+  margin-bottom:10px; border:1px solid var(--border);
+}
+.card-title{font-size:13px; color:var(--text2); margin:0 0 8px; font-weight:500; text-transform:uppercase; letter-spacing:.4px}
+.balance{font-size:32px; font-weight:700; margin:0}
+.balance-sub{font-size:13px; color:var(--text2); margin-top:4px}
+/* ===== COIN ROW ===== */
+.coin-row{
+  display:flex; align-items:center; gap:12px; padding:12px;
+  background:var(--bg2); border-radius:12px; margin-bottom:8px;
+  cursor:pointer; transition:background .15s; border:1px solid var(--border);
+}
+.coin-row:hover{background:var(--bg3)}
+.coin-row:active{background:var(--bg4)}
+.avatar{
+  width:44px; height:44px; border-radius:50%; flex-shrink:0;
+  background:var(--bg4); display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:18px; color:var(--text);
+  overflow:hidden; border:1px solid var(--border);
+}
+.avatar img{width:100%; height:100%; object-fit:cover; display:block}
+.avatar.lg{width:72px; height:72px; font-size:28px}
+.avatar.sm{width:32px; height:32px; font-size:14px}
+.coin-info{flex:1; min-width:0}
+.coin-name{font-weight:600; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.coin-symbol{font-size:12px; color:var(--text2)}
+.coin-price{text-align:right; flex-shrink:0}
+.coin-price-main{font-weight:600; font-size:14px}
+.coin-change{font-size:12px; font-weight:500}
+.change-up{color:var(--green)} .change-down{color:var(--red)}
+/* ===== FORM ===== */
+.field{margin-bottom:12px}
+.field label{display:block; font-size:13px; color:var(--text2); margin-bottom:6px; font-weight:500}
+.field input, .field textarea, .field select{
+  width:100%; background:var(--bg3); border:1px solid var(--border);
+  color:var(--text); padding:10px 12px; border-radius:10px;
+  font-size:15px; font-family:inherit; outline:none;
+  transition:border-color .15s;
+}
+.field input:focus, .field textarea:focus, .field select:focus{border-color:var(--accent)}
+.field textarea{resize:vertical; min-height:70px; max-height:140px}
+.field .hint{font-size:11px; color:var(--text3); margin-top:4px}
+/* ===== BUTTONS ===== */
+.btn{
+  width:100%; background:var(--accent); color:#fff; border:none;
+  padding:12px; border-radius:10px; font-size:15px; font-weight:600;
+  cursor:pointer; font-family:inherit; transition:background .15s;
+}
+.btn:hover{background:var(--accent2)}
+.btn:active{transform:scale(.99)}
+.btn:disabled{opacity:.5; cursor:default}
+.btn.secondary{background:var(--bg3); color:var(--text)}
+.btn.secondary:hover{background:var(--bg4)}
+.btn.green{background:var(--green)}
+.btn.green:hover{background:#43a047}
+.btn.red{background:var(--red)}
+.btn.red:hover{background:#e53935}
+.btn.small{padding:8px 12px; font-size:13px; width:auto}
+.btn-row{display:flex; gap:8px; margin-top:8px}
+.btn-row .btn{flex:1; width:auto}
+/* ===== MISC ===== */
+.spacer{height:8px}
+.text-center{text-align:center}
+.text-muted{color:var(--text2)}
+.text-small{font-size:13px}
+.mb{margin-bottom:10px}
+.mt{margin-top:10px}
+.row{display:flex; align-items:center; gap:10px}
+.row-between{display:flex; align-items:center; justify-content:space-between; gap:10px}
+.divider{height:1px; background:var(--border); margin:12px 0}
+.pill{
+  display:inline-block; padding:2px 8px; border-radius:20px;
+  font-size:11px; font-weight:600; background:var(--bg4); color:var(--text2);
+}
+.pill.moon{background:linear-gradient(135deg,#ffd54f,#ff8f00); color:#3a2800}
+.pill.green{background:rgba(76,175,80,.2); color:var(--green)}
+.pill.red{background:rgba(244,67,54,.2); color:var(--red)}
+/* ===== CHART ===== */
+.chart{width:100%; height:80px; display:block; margin:8px 0}
+.chart-empty{
+  height:80px; display:flex; align-items:center; justify-content:center;
+  color:var(--text3); font-size:13px;
+}
+/* ===== TOAST ===== */
+#toast{
+  position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--bg4); color:var(--text); padding:10px 18px; border-radius:20px;
+  font-size:14px; font-weight:500; opacity:0; pointer-events:none;
+  transition:opacity .2s, transform .2s; z-index:1000;
+  max-width:90%; text-align:center; box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+#toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+#toast.success{background:var(--green)}
+#toast.error{background:var(--red)}
+/* ===== LOADING ===== */
+#loading{
+  position:fixed; inset:0; background:var(--bg); display:flex;
+  align-items:center; justify-content:center; z-index:2000;
+  font-size:15px; color:var(--text2); flex-direction:column; gap:12px;
+}
+.spinner{
+  width:32px; height:32px; border:3px solid var(--bg3);
+  border-top-color:var(--accent); border-radius:50%;
+  animation:spin 1s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ===== HOLDERS ===== */
+.holder-row{
+  display:flex; align-items:center; gap:10px; padding:8px 0;
+  border-bottom:1px solid var(--border);
+}
+.holder-row:last-child{border-bottom:none}
+.holder-rank{width:24px; font-weight:700; color:var(--text2); font-size:13px}
+.holder-amount{margin-left:auto; font-weight:600; font-size:14px}
+/* ===== TRADE ROW ===== */
+.trade-row{
+  display:flex; align-items:center; gap:10px; padding:10px 0;
+  border-bottom:1px solid var(--border); font-size:13px;
+}
+.trade-row:last-child{border-bottom:none}
+.trade-type{font-weight:700; font-size:11px; padding:2px 6px; border-radius:4px; flex-shrink:0}
+.trade-buy{background:rgba(76,175,80,.2); color:var(--green)}
+.trade-sell{background:rgba(244,67,54,.2); color:var(--red)}
+/* ===== IMAGE UPLOAD ===== */
+.img-upload{
+  display:flex; align-items:center; gap:12px;
+}
+.img-upload-preview{
+  width:64px; height:64px; border-radius:50%; background:var(--bg4);
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; flex-shrink:0; border:2px dashed var(--border);
+  cursor:pointer; font-size:24px; color:var(--text3);
+}
+.img-upload-preview img{width:100%; height:100%; object-fit:cover}
+.img-upload-info{flex:1; font-size:12px; color:var(--text2)}
+/* ===== EMPTY ===== */
+.empty{
+  text-align:center; padding:40px 20px; color:var(--text3);
+}
+.empty-icon{font-size:48px; margin-bottom:12px; opacity:.6}
+/* ===== SEARCH ===== */
+.search-input{
+  width:100%; background:var(--bg3); border:1px solid var(--border);
+  color:var(--text); padding:10px 14px; border-radius:20px;
+  font-size:15px; outline:none; margin-bottom:12px;
+}
+.search-input:focus{border-color:var(--accent)}
+/* ===== SEGMENTED ===== */
+.segmented{
+  display:flex; background:var(--bg3); border-radius:10px; padding:3px;
+  margin-bottom:12px;
+}
+.segmented button{
+  flex:1; background:none; border:none; color:var(--text2);
+  padding:8px; border-radius:8px; font-size:13px; font-weight:600;
+  cursor:pointer; font-family:inherit;
+}
+.segmented button.active{background:var(--accent); color:#fff}
+/* ===== STATS ===== */
+.stats-grid{
+  display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;
+}
+.stat{
+  background:var(--bg2); border-radius:10px; padding:10px;
+  border:1px solid var(--border);
+}
+.stat-label{font-size:11px; color:var(--text2); margin-bottom:4px}
+.stat-value{font-size:15px; font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <button class="icon-btn" id="backBtn" style="display:none" onclick="goBack()">←</button>
+    <h1 id="headerTitle">Moon Wallet</h1>
+    <button class="icon-btn" id="menuBtn" style="display:none">⋮</button>
+  </div>
+  <div class="main" id="main"></div>
+  <div class="tabbar" id="tabbar">
+    <button class="tab active" data-tab="wallet" onclick="setView('wallet')">
+      <span class="tab-icon">💼</span><span>Кошелёк</span>
+    </button>
+    <button class="tab" data-tab="market" onclick="setView('market')">
+      <span class="tab-icon">📈</span><span>Рынок</span>
+    </button>
+    <button class="tab" data-tab="create" onclick="setView('create')">
+      <span class="tab-icon">✨</span><span>Создать</span>
+    </button>
+    <button class="tab" data-tab="profile" onclick="setView('profile')">
+      <span class="tab-icon">👤</span><span>Профиль</span>
+    </button>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="loading"><div class="spinner"></div><div>Загрузка Moon Wallet...</div></div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {
+  getDatabase, ref, onValue, get, set, update, push,
+  runTransaction, serverTimestamp, query, orderByChild, limitToLast
+} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js';
+
+// ============ CONFIG ============
+const firebaseConfig = {
+  apiKey: "AIzaSyAU4opyTFmHt7LsSC2ue8y4S4T_rtWYBOo",
+  authDomain: "pixelbattle-a085d.firebaseapp.com",
+  databaseURL: "https://pixelbattle-a085d-default-rtdb.firebaseio.com",
+  projectId: "pixelbattle-a085d",
+  storageBucket: "pixelbattle-a085d.firebasestorage.app",
+  messagingSenderId: "704091500505",
+  appId: "1:704091500505:web:bbf90758b48b056cad73c8"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// ============ CONSTANTS ============
+const DAILY_CLAIM = 100;
+const CLAIM_COOLDOWN = 24 * 60 * 60 * 1000;
+const CREATE_COST = 1000;
+const IMAGE_COOLDOWN = 5 * 60 * 1000;
+const MAX_HISTORY = 100;
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+const TOTAL_SUPPLY = 1_000_000;
+const MOON_SUPPLY = 21_000_000;
+const MOON_RESERVE_POINTS = 10_000_000;
+const MOON_RESERVE_COINS = 1_000_000;
+const DEFAULT_RESERVE_COINS = 100_000;
+const DEFAULT_BASE_PRICE = 1;
+
+// ============ STATE ============
+const state = {
+  userId: null,
+  user: null,
+  coins: {},
+  trades: [],
+  view: 'wallet',
+  viewCoinId: null,
+  marketSort: 'cap',
+  marketQuery: '',
+  ready: false,
+  unsub: [],
+};
+
+// ============ UTIL ============
+function $(id) { return document.getElementById(id); }
+
+function toast(msg, type = '') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(t._timeout);
+  t._timeout = setTimeout(() => { t.className = type; }, 2500);
+}
+
+function fmtNum(n, dec = 2) {
+  if (n == null || isNaN(n)) return '0';
+  const abs = Math.abs(n);
+  if (abs >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+  if (abs >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (abs >= 1e3) return (n / 1e3).toFixed(2) + 'K';
+  return n.toFixed(dec);
+}
+function fmtPrice(p) {
+  if (p == null || isNaN(p)) return '0';
+  if (p >= 100) return p.toFixed(2);
+  if (p >= 1) return p.toFixed(3);
+  if (p >= 0.01) return p.toFixed(4);
+  return p.toFixed(6);
+}
+function fmtAmount(n) {
+  if (n == null || isNaN(n)) return '0';
+  if (n >= 10000) return n.toFixed(0);
+  if (n >= 100) return n.toFixed(2);
+  if (n >= 1) return n.toFixed(4);
+  return n.toFixed(6);
+}
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = Date.now();
+  const diff = now - ts;
+  if (diff < 60000) return 'только что';
+  if (diff < 3600000) return Math.floor(diff / 60000) + ' мин';
+  if (diff < 86400000) return Math.floor(diff / 3600000) + ' ч';
+  return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+}
+function fmtCountdown(ms) {
+  if (ms <= 0) return '0с';
+  const h = Math.floor(ms / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  const s = Math.floor((ms % 60000) / 1000);
+  if (h > 0) return `${h}ч ${m}м`;
+  if (m > 0) return `${m}м ${s}с`;
+  return `${s}с`;
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function getCoinPrice(coin) {
+  if (!coin) return 0;
+  const rp = coin.reservePoints || 0;
+  const rc = coin.reserveCoins || 0;
+  if (rc <= 0) return 0;
+  return rp / rc;
+}
+function getCoinMarketCap(coin) {
+  if (!coin) return 0;
+  const supply = coin.totalSupply || TOTAL_SUPPLY;
+  return getCoinPrice(coin) * supply;
+}
+function getChangePercent(history) {
+  if (!history || history.length < 2) return 0;
+  const first = history[0].p;
+  const last = history[history.length - 1].p;
+  if (!first) return 0;
+  return ((last - first) / first) * 100;
+}
+function getUserHolding(userId, coin) {
+  if (!coin || !coin.holders) return 0;
+  return coin.holders[userId] || 0;
+}
+
+// ============ USER ID ============
+function getOrCreateUserId() {
+  let id = localStorage.getItem('moon_user_id');
+  if (!id) {
+    id = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    localStorage.setItem('moon_user_id', id);
+  }
+  return id;
+}
+
+// ============ IMAGE COMPRESSION ============
+async function compressImage(file, maxSize = 64, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) {
+      reject(new Error('Это не изображение'));
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      reject(new Error('Файл слишком большой (макс 5 МБ)'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = maxSize;
+        canvas.height = maxSize;
+        const ctx = canvas.getContext('2d');
+        const scale = Math.max(maxSize / img.width, maxSize / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        const x = (maxSize - w) / 2;
+        const y = (maxSize - h) / 2;
+        ctx.drawImage(img, x, y, w, h);
+        resolve(canvas.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Не удалось прочитать изображение'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Ошибка чтения файла'));
+    reader.readAsDataURL(file);
+  });
+}
+
+// ============ BONDING CURVE ============
+function simulateBuy(coin, pointsIn) {
+  const rp = coin.reservePoints || 0;
+  const rc = coin.reserveCoins || 0;
+  if (rp <= 0 || rc <= 0 || pointsIn <= 0) return { out: 0, newRp: rp, newRc: rc };
+  const out = rc * pointsIn / (rp + pointsIn);
+  // safety cap: don't drain more than 99%
+  const cappedOut = Math.min(out, rc * 0.99);
+  return {
+    out: cappedOut,
+    newRp: rp + pointsIn,
+    newRc: rc - cappedOut,
+  };
+}
+function simulateSell(coin, coinsIn) {
+  const rp = coin.reservePoints || 0;
+  const rc = coin.reserveCoins || 0;
+  if (rp <= 0 || rc <= 0 || coinsIn <= 0) return { out: 0, newRp: rp, newRc: rc };
+  const out = rp * coinsIn / (rc + coinsIn);
+  return {
+    out,
+    newRp: rp - out,
+    newRc: rc + coinsIn,
+  };
+}
+
+// ============ INIT ============
+async function init() {
+  try {
+    state.userId = getOrCreateUserId();
+    await ensureUser();
+    await ensureMoon();
+    subscribeAll();
+    state.ready = true;
+    $('loading').style.display = 'none';
+    render();
+  } catch (e) {
+    console.error(e);
+    $('loading').innerHTML = `<div style="color:#f44336;padding:20px;text-align:center">
+      Ошибка инициализации: ${esc(e.message)}<br><br>
+      <button class="btn small" onclick="location.reload()">Перезагрузить</button>
+    </div>`;
+  }
+}
+
+async function ensureUser() {
+  const uRef = ref(db, `users/${state.userId}`);
+  const snap = await get(uRef);
+  if (!snap.exists()) {
+    await set(uRef, {
+      name: 'Anon_' + state.userId.slice(-4),
+      avatar: '',
+      points: 0,
+      lastClaim: 0,
+      createdAt: Date.now(),
+      lastImageChange: 0,
+    });
+  }
+}
+
+async function ensureMoon() {
+  const moonRef = ref(db, 'coins/moon');
+  const snap = await get(moonRef);
+  if (!snap.exists()) {
+    await set(moonRef, {
+      name: 'Moon',
+      symbol: 'MOON',
+      description: 'Нативная валюта Moon Wallet. Все монеты построены на блокчейне MOON.',
+      avatar: '',
+      creator: 'system',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      reservePoints: MOON_RESERVE_POINTS,
+      reserveCoins: MOON_RESERVE_COINS,
+      totalSupply: MOON_SUPPLY,
+      priceHistory: [],
+      holders: {},
+      isMoon: true,
+      lastImageChange: 0,
+    });
+  }
+}
+
+function subscribeAll() {
+  // user
+  const uRef = ref(db, `users/${state.userId}`);
+  state.unsub.push(onValue(uRef, (snap) => {
+    state.user = snap.val();
+    if (state.ready) render();
+  }));
+
+  // all coins
+  const cRef = ref(db, 'coins');
+  state.unsub.push(onValue(cRef, (snap) => {
+    state.coins = snap.val() || {};
+    if (state.ready) render();
+  }));
+
+  // recent trades
+  const tRef = query(ref(db, 'trades'), orderByChild('timestamp'), limitToLast(50));
+  state.unsub.push(onValue(tRef, (snap) => {
+    const v = snap.val() || {};
+    state.trades = Object.entries(v)
+      .map(([id, t]) => ({ id, ...t }))
+      .sort((a, b) => b.timestamp - a.timestamp);
+    if (state.ready) render();
+  }));
+}
+
+// ============ ACTIONS ============
+async function claimDaily() {
+  const u = state.user;
+  if (!u) return;
+  const now = Date.now();
+  const canClaim = !u.lastClaim || (now - u.lastClaim) >= CLAIM_COOLDOWN;
+  if (!canClaim) {
+    toast('Уже получено сегодня', 'error');
+    return;
+  }
+  const uRef = ref(db, `users/${state.userId}`);
+  const res = await runTransaction(uRef, (cur) => {
+    if (!cur) return cur;
+    const last = cur.lastClaim || 0;
+    if (Date.now() - last < CLAIM_COOLDOWN) return; // abort
+    cur.points = (cur.points || 0) + DAILY_CLAIM;
+    cur.lastClaim = Date.now();
+    return cur;
+  });
+  if (res.committed) toast(`+${DAILY_CLAIM} поинтов!`, 'success');
+  else toast('Не удалось получить', 'error');
+}
+
+async function buyCoin(coinId, pointsIn) {
+  if (!pointsIn || pointsIn <= 0) { toast('Введите сумму', 'error'); return; }
+  pointsIn = Math.floor(pointsIn);
+  const u = state.user;
+  if (!u || (u.points || 0) < pointsIn) { toast('Недостаточно поинтов', 'error'); return; }
+  const coin = state.coins[coinId];
+  if (!coin) { toast('Монета не найдена', 'error'); return; }
+
+  // Deduct points first
+  const uRef = ref(db, `users/${state.userId}`);
+  const uRes = await runTransaction(uRef, (cur) => {
+    if (!cur) return cur;
+    if ((cur.points || 0) < pointsIn) return; // abort
+    cur.points -= pointsIn;
+    return cur;
+  });
+  if (!uRes.committed) { toast('Недостаточно поинтов', 'error'); return; }
+
+  // Mint coins
+  let coinsOut = 0;
+  const cRef = ref(db, `coins/${coinId}`);
+  const cRes = await runTransaction(cRef, (cur) => {
+    if (!cur) return cur;
+    const sim = simulateBuy(cur, pointsIn);
+    if (sim.out <= 0) return; // abort
+    coinsOut = sim.out;
+    cur.reservePoints = sim.newRp;
+    cur.reserveCoins = sim.newRc;
+    cur.holders = cur.holders || {};
+    cur.holders[state.userId] = (cur.holders[state.userId] || 0) + coinsOut;
+    const newPrice = cur.reservePoints / cur.reserveCoins;
+    cur.priceHistory = (cur.priceHistory || []).concat([{ t: Date.now(), p: newPrice }]).slice(-MAX_HISTORY);
+    return cur;
+  });
+
+  if (!cRes.committed || coinsOut <= 0) {
+    // refund
+    await runTransaction(uRef, (cur) => {
+      if (!cur) return cur;
+      cur.points = (cur.points || 0) + pointsIn;
+      return cur;
+    });
+    toast('Сделка не удалась', 'error');
+    return;
+  }
+
+  // Record trade
+  await push(ref(db, 'trades'), {
+    userId: state.userId,
+    userName: state.user?.name || 'Anon',
+    coinId,
+    coinName: coin.name,
+    coinSymbol: coin.symbol,
+    type: 'buy',
+    amount: coinsOut,
+    points: pointsIn,
+    price: pointsIn / coinsOut,
+    timestamp: Date.now(),
+  });
+
+  toast(`Куплено ${fmtAmount(coinsOut)} ${coin.symbol}`, 'success');
+}
+
+async function sellCoin(coinId, coinsIn) {
+  if (!coinsIn || coinsIn <= 0) { toast('Введите количество', 'error'); return; }
+  const coin = state.coins[coinId];
+  if (!coin) return;
+  const holding = getUserHolding(state.userId, coin);
+  if (coinsIn > holding + 1e-9) { toast('Недостаточно монет', 'error'); return; }
+
+  let pointsOut = 0;
+  const cRef = ref(db, `coins/${coinId}`);
+  const cRes = await runTransaction(cRef, (cur) => {
+    if (!cur) return cur;
+    const h = cur.holders?.[state.userId] || 0;
+    if (h + 1e-9 < coinsIn) return; // abort
+    const sim = simulateSell(cur, coinsIn);
+    if (sim.out <= 0) return;
+    pointsOut = Math.floor(sim.out);
+    cur.reservePoints = sim.newRp;
+    cur.reserveCoins = sim.newRc;
+    cur.holders[state.userId] = Math.max(0, h - coinsIn);
+    if (cur.holders[state.userId] < 1e-9) delete cur.holders[state.userId];
+    const newPrice = cur.reserveCoins > 0 ? cur.reservePoints / cur.reserveCoins : 0;
+    cur.priceHistory = (cur.priceHistory || []).concat([{ t: Date.now(), p: newPrice }]).slice(-MAX_HISTORY);
+    return cur;
+  });
+
+  if (!cRes.committed || pointsOut <= 0) {
+    toast('Сделка не удалась', 'error');
+    return;
+  }
+
+  // Credit points
+  const uRef = ref(db, `users/${state.userId}`);
+  await runTransaction(uRef, (cur) => {
+    if (!cur) return cur;
+    cur.points = (cur.points || 0) + pointsOut;
+    return cur;
+  });
+
+  await push(ref(db, 'trades'), {
+    userId: state.userId,
+    userName: state.user?.name || 'Anon',
+    coinId,
+    coinName: coin.name,
+    coinSymbol: coin.symbol,
+    type: 'sell',
+    amount: coinsIn,
+    points: pointsOut,
+    price: pointsOut / coinsIn,
+    timestamp: Date.now(),
+  });
+
+  toast(`Продано за ${pointsOut} поинтов`, 'success');
+}
+
+async function createCoin(data) {
+  const u = state.user;
+  if (!u || (u.points || 0) < CREATE_COST) {
+    toast('Нужно 1000 поинтов', 'error');
+    return false;
+  }
+
+  const coinId = 'c_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  const basePrice = Math.max(0.1, Math.min(1000, Number(data.basePrice) || DEFAULT_BASE_PRICE));
+  const coin = {
+    name: data.name.trim().slice(0, 32),
+    symbol: data.symbol.trim().toUpperCase().slice(0, 8),
+    description: (data.description || '').trim().slice(0, 256),
+    avatar: data.avatar || '',
+    creator: state.userId,
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    reservePoints: basePrice * DEFAULT_RESERVE_COINS,
+    reserveCoins: DEFAULT_RESERVE_COINS,
+    totalSupply: TOTAL_SUPPLY,
+    priceHistory: [],
+    holders: {},
+    lastImageChange: data.avatar ? Date.now() : 0,
+  };
+
+  // Deduct first
+  const uRef = ref(db, `users/${state.userId}`);
+  const uRes = await runTransaction(uRef, (cur) => {
+    if (!cur) return cur;
+    if ((cur.points || 0) < CREATE_COST) return;
+    cur.points -= CREATE_COST;
+    return cur;
+  });
+  if (!uRes.committed) { toast('Недостаточно поинтов', 'error'); return false; }
+
+  try {
+    await set(ref(db, `coins/${coinId}`), coin);
+    toast('Монета создана!', 'success');
+    return coinId;
+  } catch (e) {
+    // refund
+    await runTransaction(uRef, (cur) => {
+      if (!cur) return cur;
+      cur.points = (cur.points || 0) + CREATE_COST;
+      return cur;
+    });
+    toast('Ошибка создания', 'error');
+    return false;
+  }
+}
+
+async function updateCoin(coinId, data) {
+  const coin = state.coins[coinId];
+  if (!coin) return;
+  if (coin.creator !== state.userId) { toast('Вы не создатель', 'error'); return false; }
+  if (coin.isMoon) { toast('Нельзя редактировать MOON', 'error'); return false; }
+
+  const patch = {
+    name: (data.name || coin.name).trim().slice(0, 32),
+    symbol: (data.symbol || coin.symbol).trim().toUpperCase().slice(0, 8),
+    description: (data.description ?? coin.description).trim().slice(0, 256),
+    updatedAt: Date.now(),
+  };
+
+  // Image change rate-limit
+  if (data.avatar !== undefined && data.avatar !== coin.avatar) {
+    const last = coin.lastImageChange || 0;
+    if (Date.now() - last < IMAGE_COOLDOWN) {
+      toast('Аватар можно менять раз в 5 минут', 'error');
+      return false;
+    }
+    patch.avatar = data.avatar;
+    patch.lastImageChange = Date.now();
+  }
+
+  await update(ref(db, `coins/${coinId}`), patch);
+  toast('Монета обновлена', 'success');
+  return true;
+}
+
+async function updateProfile(data) {
+  const u = state.user;
+  if (!u) return false;
+  const patch = {};
+  if (data.name !== undefined) patch.name = data.name.trim().slice(0, 32);
+  if (data.avatar !== undefined) {
+    const last = u.lastImageChange || 0;
+    if (Date.now() - last < IMAGE_COOLDOWN) {
+      toast('Аватар можно менять раз в 5 минут', 'error');
+      return false;
+    }
+    patch.avatar = data.avatar;
+    patch.lastImageChange = Date.now();
+  }
+  await update(ref(db, `users/${state.userId}`), patch);
+  toast('Профиль обновлён', 'success');
+  return true;
+}
+
+// ============ NAVIGATION ============
+function setView(view, coinId = null) {
+  state.view = view;
+  state.viewCoinId = coinId;
+  document.querySelectorAll('.tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.tab === view);
+  });
+  render();
+}
+
+function goBack() {
+  setView('market');
+}
+
+function openCoin(coinId) {
+  state.view = 'coin';
+  state.viewCoinId = coinId;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  render();
+}
+
+// ============ RENDER ============
+function render() {
+  if (!state.ready) return;
+  const main = $('main');
+  const backBtn = $('backBtn');
+  const title = $('headerTitle');
+  const tabbar = $('tabbar');
+
+  if (state.view === 'coin') {
+    const coin = state.coins[state.viewCoinId];
+    backBtn.style.display = 'flex';
+    tabbar.style.display = 'none';
+    title.textContent = coin ? `${coin.name} (${coin.symbol})` : 'Монета';
+    main.innerHTML = renderCoinDetail(state.viewCoinId);
+  } else {
+    backBtn.style.display = 'none';
+    tabbar.style.display = 'flex';
+    if (state.view === 'wallet') { title.textContent = 'Кошелёк'; main.innerHTML = renderWallet(); }
+    if (state.view === 'market') { title.textContent = 'Рынок'; main.innerHTML = renderMarket(); }
+    if (state.view === 'create') { title.textContent = 'Создать монету'; main.innerHTML = renderCreate(); }
+    if (state.view === 'profile') { title.textContent = 'Профиль'; main.innerHTML = renderProfile(); }
+  }
+  // attach handlers
+  if (state.view === 'create') attachCreateHandlers();
+  if (state.view === 'profile') attachProfileHandlers();
+  if (state.view === 'coin') attachCoinHandlers();
+}
+
+// ============ VIEW: WALLET ============
+function renderWallet() {
+  const u = state.user;
+  if (!u) return '<div class="empty">Загрузка...</div>';
+
+  const points = u.points || 0;
+  const now = Date.now();
+  const canClaim = !u.lastClaim || (now - u.lastClaim) >= CLAIM_COOLDOWN;
+  const nextClaim = u.lastClaim ? Math.max(0, u.lastClaim + CLAIM_COOLDOWN - now) : 0;
+
+  // holdings
+  const holdings = [];
+  let totalValue = 0;
+  for (const [id, coin] of Object.entries(state.coins)) {
+    const amount = getUserHolding(state.userId, coin);
+    if (amount > 0) {
+      const value = amount * getCoinPrice(coin);
+      totalValue += value;
+      holdings.push({ id, coin, amount, value });
+    }
+  }
+  holdings.sort((a, b) => b.value - a.value);
+
+  // recent trades by user
+  const myTrades = state.trades.filter(t => t.userId === state.userId).slice(0, 5);
+
+  let html = `
+    <div class="card">
+      <div class="card-title">Поинты</div>
+      <div class="balance">${fmtNum(points, 0)}</div>
+      <div class="balance-sub">Баланс кошелька</div>
+      <div class="spacer"></div>
+      <button class="btn ${canClaim ? 'green' : 'secondary'}" onclick="claimDaily()" ${canClaim ? '' : 'disabled'}>
+        ${canClaim ? '🎁 Забрать 100 поинтов' : `⏳ Доступно через ${fmtCountdown(nextClaim)}`}
+      </button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="stat-label">Портфель</div>
+        <div class="stat-value">${fmtNum(totalValue, 2)} pts</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Монет в холде</div>
+        <div class="stat-value">${holdings.length}</div>
+      </div>
+    </div>
+
+    <div class="card-title">Мои монеты</div>
+  `;
+
+  if (holdings.length === 0) {
+    html += `
+      <div class="card">
+        <div class="empty" style="padding:20px">
+          <div class="empty-icon">🪙</div>
+          <div>У вас пока нет монет</div>
+          <div class="text-small mt">Купите на рынке или создайте свою</div>
+          <div class="btn-row mt">
+            <button class="btn secondary" onclick="setView('market')">На рынок</button>
+            <button class="btn" onclick="setView('create')">Создать</button>
+          </div>
+        </div>
+      </div>
+    `;
+  } else {
+    for (const h of holdings) {
+      const price = getCoinPrice(h.coin);
+      const change = getChangePercent(h.coin.priceHistory);
+      const cls = change >= 0 ? 'change-up' : 'change-down';
+      const sign = change >= 0 ? '+' : '';
+      html += `
+        <div class="coin-row" onclick="openCoin('${h.id}')">
+          <div class="avatar">${h.coin.avatar ? `<img src="${h.coin.avatar}">` : esc(h.coin.symbol?.[0] || '?')}</div>
+          <div class="coin-info">
+            <div class="coin-name">${esc(h.coin.name)} ${h.coin.isMoon ? '<span class="pill moon">MOON</span>' : ''}</div>
+            <div class="coin-symbol">${fmtAmount(h.amount)} ${esc(h.coin.symbol)}</div>
+          </div>
+          <div class="coin-price">
+            <div class="coin-price-main">${fmtNum(h.value, 2)} pts</div>
+            <div class="coin-change ${cls}">${sign}${change.toFixed(1)}%</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  if (myTrades.length > 0) {
+    html += `<div class="card-title mt">Последние сделки</div>`;
+    for (const t of myTrades) {
+      const isBuy = t.type === 'buy';
+      html += `
+        <div class="trade-row">
+          <span class="trade-type ${isBuy ? 'trade-buy' : 'trade-sell'}">${isBuy ? 'BUY' : 'SELL'}</span>
+          <span>${esc(t.coinSymbol)}</span>
+          <span class="text-muted">${fmtAmount(t.amount)}</span>
+          <span class="text-muted" style="margin-left:auto">${fmtTime(t.timestamp)}</span>
+        </div>
+      `;
+    }
+  }
+
+  return html;
+}
+
+// ============ VIEW: MARKET ============
+function renderMarket() {
+  const q = state.marketQuery.trim().toLowerCase();
+  const sort = state.marketSort;
+
+  let list = Object.entries(state.coins).map(([id, c]) => ({ id, ...c }));
+  if (q) {
+    list = list.filter(c =>
+      (c.name || '').toLowerCase().includes(q) ||
+      (c.symbol || '').toLowerCase().includes(q)
+    );
+  }
+  list.sort((a, b) => {
+    if (sort === 'cap') return getCoinMarketCap(b) - getCoinMarketCap(a);
+    if (sort === 'price') return getCoinPrice(b) - getCoinPrice(a);
+    if (sort === 'new') return (b.createdAt || 0) - (a.createdAt || 0);
+    return 0;
+  });
+
+  let html = `
+    <input class="search-input" id="marketSearch" placeholder="🔍 Поиск монет..." value="${esc(state.marketQuery)}" />
+    <div class="segmented">
+      <button class="${sort === 'cap' ? 'active' : ''}" onclick="setMarketSort('cap')">По капе</button>
+      <button class="${sort === 'price' ? 'active' : ''}" onclick="setMarketSort('price')">По цене</button>
+      <button class="${sort === 'new' ? 'active' : ''}" onclick="setMarketSort('new')">Новые</button>
+    </div>
+  `;
+
+  if (list.length === 0) {
+    html += `<div class="empty"><div class="empty-icon">🔍</div><div>Ничего не найдено</div></div>`;
+  } else {
+    for (const c of list) {
+      const price = getCoinPrice(c);
+      const cap = getCoinMarketCap(c);
+      const change = getChangePercent(c.priceHistory);
+      const cls = change >= 0 ? 'change-up' : 'change-down';
+      const sign = change >= 0 ? '+' : '';
+      html += `
+        <div class="coin-row" onclick="openCoin('${c.id}')">
+          <div class="avatar">${c.avatar ? `<img src="${c.avatar}">` : esc(c.symbol?.[0] || '?')}</div>
+          <div class="coin-info">
+            <div class="coin-name">
+              ${esc(c.name)}
+              ${c.isMoon ? '<span class="pill moon">MOON</span>' : ''}
+            </div>
+            <div class="coin-symbol">${esc(c.symbol)} · Cap ${fmtNum(cap, 0)} pts</div>
+          </div>
+          <div class="coin-price">
+            <div class="coin-price-main">${fmtPrice(price)} pts</div>
+            <div class="coin-change ${cls}">${sign}${change.toFixed(1)}%</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // search listener
+  setTimeout(() => {
+    const inp = $('marketSearch');
+    if (inp) {
+      inp.addEventListener('input', (e) => {
+        state.marketQuery = e.target.value;
+        renderMarketOnly();
+      });
+    }
+  }, 0);
+
+  return html;
+}
+
+function renderMarketOnly() {
+  if (state.view !== 'market') return;
+  $('main').innerHTML = renderMarket();
+}
+function setMarketSort(s) {
+  state.marketSort = s;
+  renderMarketOnly();
+}
+
+// ============ VIEW: CREATE ============
+function renderCreate() {
+  const u = state.user;
+  const points = u?.points || 0;
+  const canCreate = points >= CREATE_COST;
+
+  return `
+    <div class="card">
+      <div class="card-title">Создание монеты</div>
+      <div class="text-small text-muted mb">
+        Стоимость: <b style="color:var(--yellow)">${CREATE_COST} поинтов</b><br>
+        Ваш баланс: <b>${fmtNum(points, 0)} pts</b>
+        ${canCreate ? '' : `<br><span style="color:var(--red)">Не хватает ${CREATE_COST - points} pts</span>`}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Аватарка</label>
+        <div class="img-upload">
+          <div class="img-upload-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()">📷</div>
+          <div class="img-upload-info">
+            Нажмите, чтобы выбрать изображение<br>
+            Автоматически сжимается до 64×64
+          </div>
+          <input type="file" id="avatarInput" accept="image/*" style="display:none" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Название *</label>
+        <input id="coinName" maxlength="32" placeholder="Например, Doge Moon" />
+      </div>
+
+      <div class="field">
+        <label>Символ *</label>
+        <input id="coinSymbol" maxlength="8" placeholder="DOGE" style="text-transform:uppercase" />
+      </div>
+
+      <div class="field">
+        <label>Описание</label>
+        <textarea id="coinDesc" maxlength="256" placeholder="Расскажите о своей монете..."></textarea>
+      </div>
+
+      <div class="field">
+        <label>Стартовая цена (pts) *</label>
+        <input id="coinBasePrice" type="number" min="0.1" max="1000" step="0.1" value="1" />
+        <div class="hint">От 0.1 до 1000. Влияет на начальную цену и ликвидность.</div>
+      </div>
+
+      <button class="btn ${canCreate ? '' : 'secondary'}" id="createBtn" ${canCreate ? '' : 'disabled'}>
+        ${canCreate ? '🚀 Создать монету' : 'Недостаточно поинтов'}
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Как это работает</div>
+      <div class="text-small text-muted">
+        • Монета создаётся с bonding curve (Uniswap-style)<br>
+        • Цена растёт при покупках и падает при продажах<br>
+        • Все монеты — на блокчейне MOON 🌙<br>
+        • Вы можете редактировать монету бесплатно<br>
+        • Аватарку можно менять раз в 5 минут
+      </div>
+    </div>
+  `;
+}
+
+function attachCreateHandlers() {
+  const input = $('avatarInput');
+  if (!input) return;
+  let avatarData = '';
+  input.addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      avatarData = await compressImage(file, 64, 0.7);
+      const prev = $('avatarPreview');
+      prev.innerHTML = `<img src="${avatarData}">`;
+    } catch (err) {
+      toast(err.message, 'error');
+    }
+  });
+  const btn = $('createBtn');
+  if (btn) {
+    btn.addEventListener('click', async () => {
+      const name = $('coinName').value.trim();
+      const symbol = $('coinSymbol').value.trim();
+      const description = $('coinDesc').value.trim();
+      const basePrice = parseFloat($('coinBasePrice').value) || 1;
+      if (!name || name.length < 2) { toast('Введите название', 'error'); return; }
+      if (!symbol || symbol.length < 2) { toast('Введите символ', 'error'); return; }
+      btn.disabled = true;
+      btn.textContent = 'Создание...';
+      const id = await createCoin({ name, symbol, description, avatar: avatarData, basePrice });
+      if (id) {
+        setView('wallet');
+      } else {
+        btn.disabled = false;
+        btn.textContent = '🚀 Создать монету';
+      }
+    });
+  }
+}
+
+// ============ VIEW: PROFILE ============
+function renderProfile() {
+  const u = state.user;
+  if (!u) return '<div class="empty">...</div>';
+
+  // Leaderboard — top MOON holders
+  const moon = state.coins.moon;
+  let topHolders = [];
+  if (moon && moon.holders) {
+    topHolders = Object.entries(moon.holders)
+      .map(([uid, amt]) => ({ uid, amt }))
+      .sort((a, b) => b.amt - a.amt)
+      .slice(0, 10);
+  }
+
+  // my coins
+  const myCoins = Object.entries(state.coins)
+    .filter(([id, c]) => c.creator === state.userId && !c.isMoon)
+    .map(([id, c]) => ({ id, ...c }));
+
+  let html = `
+    <div class="card">
+      <div class="row">
+        <div class="avatar lg" onclick="document.getElementById('profileAvatarInput').click()" style="cursor:pointer">
+          ${u.avatar ? `<img src="${u.avatar}">` : esc((u.name || '?')[0].toUpperCase())}
+        </div>
+        <div style="flex:1">
+          <div style="font-size:18px;font-weight:700;margin-bottom:4px">${esc(u.name || 'Anon')}</div>
+          <div class="text-small text-muted">ID: ${esc(state.userId.slice(0, 12))}...</div>
+          <div class="text-small text-muted">Баланс: ${fmtNum(u.points || 0, 0)} pts</div>
+        </div>
+      </div>
+      <input type="file" id="profileAvatarInput" accept="image/*" style="display:none" />
+      <div class="btn-row">
+        <button class="btn secondary small" id="editNameBtn">✏️ Изменить имя</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Мои монеты (${myCoins.length})</div>
+    `;
+
+  if (myCoins.length === 0) {
+    html += `<div class="text-small text-muted">Вы ещё не создали ни одной монеты</div>`;
+  } else {
+    for (const c of myCoins) {
+      html += `
+        <div class="coin-row" onclick="openCoin('${c.id}')" style="margin-bottom:6px">
+          <div class="avatar sm">${c.avatar ? `<img src="${c.avatar}">` : esc(c.symbol?.[0] || '?')}</div>
+          <div class="coin-info">
+            <div class="coin-name" style="font-size:14px">${esc(c.name)}</div>
+            <div class="coin-symbol">${esc(c.symbol)}</div>
+          </div>
+          <div class="coin-price">
+            <div class="coin-price-main">${fmtPrice(getCoinPrice(c))} pts</div>
+          </div>
+        </div>
+      `;
+    }
+  }
+  html += `</div>`;
+
+  // Leaderboard
+  html += `
+    <div class="card">
+      <div class="card-title">🏆 Топ холдеров MOON</div>
+  `;
+  if (topHolders.length === 0) {
+    html += `<div class="text-small text-muted">Пока никто не держит MOON</div>`;
+  } else {
+    for (let i = 0; i < topHolders.length; i++) {
+      const h = topHolders[i];
+      const isMe = h.uid === state.userId;
+      html += `
+        <div class="holder-row">
+          <div class="holder-rank">${i + 1}</div>
+          <div class="avatar sm">${isMe ? '👤' : '🪙'}</div>
+          <div style="flex:1;font-size:13px">
+            ${isMe ? '<b>Вы</b>' : `<span class="text-muted">${esc(h.uid.slice(0, 10))}...</span>`}
+          </div>
+          <div class="holder-amount">${fmtAmount(h.amt)} MOON</div>
+        </div>
+      `;
+    }
+  }
+  html += `</div>`;
+
+  // global recent trades
+  html += `
+    <div class="card">
+      <div class="card-title">Лента сделок</div>
+  `;
+  if (state.trades.length === 0) {
+    html += `<div class="text-small text-muted">Пока нет сделок</div>`;
+  } else {
+    for (const t of state.trades.slice(0, 15)) {
+      const isBuy = t.type === 'buy';
+      const isMe = t.userId === state.userId;
+      html += `
+        <div class="trade-row">
+          <span class="trade-type ${isBuy ? 'trade-buy' : 'trade-sell'}">${isBuy ? 'BUY' : 'SELL'}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            ${isMe ? '<b>Вы</b>' : esc(t.userName || 'Anon')} · ${esc(t.coinSymbol)}
+          </span>
+          <span class="text-muted">${fmtAmount(t.amount)}</span>
+        </div>
+      `;
+    }
+  }
+  html += `</div>`;
+
+  return html;
+}
+
+function attachProfileHandlers() {
+  const input = $('profileAvatarInput');
+  if (input) {
+    input.addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const data = await compressImage(file, 64, 0.7);
+        await updateProfile({ avatar: data });
+      } catch (err) {
+        toast(err.message, 'error');
+      }
+    });
+  }
+  const editBtn = $('editNameBtn');
+  if (editBtn) {
+    editBtn.addEventListener('click', async () => {
+      const cur = state.user?.name || '';
+      const name = prompt('Новое имя:', cur);
+      if (name && name.trim()) {
+        await updateProfile({ name: name.trim() });
+      }
+    });
+  }
+}
+
+// ============ VIEW: COIN DETAIL ============
+function renderCoinDetail(coinId) {
+  const coin = state.coins[coinId];
+  if (!coin) return '<div class="empty">Монета не найдена</div>';
+
+  const price = getCoinPrice(coin);
+  const cap = getCoinMarketCap(coin);
+  const change = getChangePercent(coin.priceHistory);
+  const cls = change >= 0 ? 'change-up' : 'change-down';
+  const sign = change >= 0 ? '+' : '';
+  const holding = getUserHolding(state.userId, coin);
+  const holdingValue = holding * price;
+  const points = state.user?.points || 0;
+  const isCreator = coin.creator === state.userId;
+  const chart = renderChart(coin.priceHistory);
+
+  // holders list
+  const holders = Object.entries(coin.holders || {})
+    .map(([uid, amt]) => ({ uid, amt }))
+    .sort((a, b) => b.amt - a.amt)
+    .slice(0, 10);
+
+  let html = `
+    <div class="card">
+      <div class="row">
+        <div class="avatar lg">${coin.avatar ? `<img src="${coin.avatar}">` : esc(coin.symbol?.[0] || '?')}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:18px;font-weight:700">
+            ${esc(coin.name)}
+            ${coin.isMoon ? '<span class="pill moon">MOON</span>' : ''}
+          </div>
+          <div class="text-muted text-small">${esc(coin.symbol)}</div>
+          <div class="text-small" style="margin-top:4px">
+            <span style="font-size:22px;font-weight:700">${fmtPrice(price)}</span>
+            <span class="text-muted"> pts</span>
+            <span class="coin-change ${cls}" style="margin-left:6px">${sign}${change.toFixed(1)}%</span>
+          </div>
+        </div>
+      </div>
+      ${coin.description ? `<div class="text-small text-muted mt">${esc(coin.description)}</div>` : ''}
+      <div class="divider"></div>
+      <div class="stats-grid" style="margin-bottom:0">
+        <div class="stat">
+          <div class="stat-label">Капитализация</div>
+          <div class="stat-value">${fmtNum(cap, 0)} pts</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Всего поставлено</div>
+          <div class="stat-value">${fmtNum(coin.totalSupply || TOTAL_SUPPLY, 0)}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">В резерве</div>
+          <div class="stat-value">${fmtNum(coin.reserveCoins || 0, 0)}</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">У вас</div>
+          <div class="stat-value">${fmtAmount(holding)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">График цены</div>
+      ${chart}
+      ${holding > 0 ? `<div class="text-small text-muted mt">Ваша доля: <b>${fmtNum(holdingValue, 2)} pts</b></div>` : ''}
+    </div>
+
+    <div class="segmented">
+      <button class="active" id="tabBuy" onclick="switchTradeTab('buy')">Купить</button>
+      <button id="tabSell" onclick="switchTradeTab('sell')">Продать</button>
+    </div>
+
+    <div class="card" id="tradeCard">
+      ${renderTradeForm(coinId, 'buy', coin, holding, points)}
+    </div>
+  `;
+
+  if (isCreator && !coin.isMoon) {
+    html += `
+      <div class="card">
+        <div class="card-title">Управление</div>
+        <div class="btn-row">
+          <button class="btn secondary small" onclick="openEditCoin('${coinId}')">✏️ Редактировать</button>
+        </div>
+      </div>
+    `;
+  }
+
+  if (holders.length > 0) {
+    html += `
+      <div class="card">
+        <div class="card-title">Топ холдеров</div>
+    `;
+    for (let i = 0; i < holders.length; i++) {
+      const h = holders[i];
+      const isMe = h.uid === state.userId;
+      html += `
+        <div class="holder-row">
+          <div class="holder-rank">${i + 1}</div>
+          <div class="avatar sm">${isMe ? '👤' : '🪙'}</div>
+          <div style="flex:1;font-size:13px">
+            ${isMe ? '<b>Вы</b>' : `<span class="text-muted">${esc(h.uid.slice(0, 10))}...</span>`}
+          </div>
+          <div class="holder-amount">${fmtAmount(h.amt)}</div>
+        </div>
+      `;
+    }
+    html += `</div>`;
+  }
+
+  return html;
+}
+
+function renderTradeForm(coinId, mode, coin, holding, points) {
+  const price = getCoinPrice(coin);
+  if (mode === 'buy') {
+    const sim100 = simulateBuy(coin, 100);
+    const simAll = simulateBuy(coin, points);
+    return `
+      <div class="field">
+        <label>Сколько поинтов потратить?</label>
+        <input type="number" id="buyAmount" min="1" step="1" placeholder="100" />
+        <div class="hint">Доступно: ${fmtNum(points, 0)} pts</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary small" onclick="setBuyAmount(100)">100</button>
+        <button class="btn secondary small" onclick="setBuyAmount(500)">500</button>
+        <button class="btn secondary small" onclick="setBuyAmount(${points})">Всё</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="text-small text-muted" id="buyPreview">
+        Примерно получите: ~${fmtAmount(sim100.out)} ${esc(coin.symbol)} за 100 pts
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="buyBtn" onclick="doBuy('${coinId}')">🟢 Купить</button>
+    `;
+  } else {
+    return `
+      <div class="field">
+        <label>Сколько монет продать?</label>
+        <input type="number" id="sellAmount" min="0" step="0.0001" placeholder="10" />
+        <div class="hint">У вас: ${fmtAmount(holding)} ${esc(coin.symbol)}</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary small" onclick="setSellAmount(${holding * 0.25})">25%</button>
+        <button class="btn secondary small" onclick="setSellAmount(${holding * 0.5})">50%</button>
+        <button class="btn secondary small" onclick="setSellAmount(${holding})">Всё</button>
+      </div>
+      <div class="spacer"></div>
+      <div class="text-small text-muted" id="sellPreview">
+        Примерно получите: ~${fmtNum(holding * price, 2)} pts за ${fmtAmount(holding)} ${esc(coin.symbol)}
+      </div>
+      <div class="spacer"></div>
+      <button class="btn red" id="sellBtn" onclick="doSell('${coinId}')" ${holding <= 0 ? 'disabled' : ''}>🔴 Продать</button>
+    `;
+  }
+}
+
+function renderChart(history) {
+  if (!history || history.length < 2) {
+    return '<div class="chart-empty">Пока нет истории цен</div>';
+  }
+  const w = 100, h = 40;
+  const prices = history.map(p => p.p);
+  const min = Math.min(...prices);
+  const max = Math.max(...prices);
+  const range = max - min || 0.0001;
+  const pts = history.map((p, i) => {
+    const x = (i / (history.length - 1)) * w;
+    const y = h - ((p.p - min) / range) * (h - 4) - 2;
+    return `${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(' ');
+  const change = ((prices[prices.length - 1] - prices[0]) / (prices[0] || 1)) * 100;
+  const color = change >= 0 ? '#4caf50' : '#f44336';
+
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+}
+
+function switchTradeTab(mode) {
+  const buyTab = $('tabBuy'), sellTab = $('tabSell');
+  if (!buyTab || !sellTab) return;
+  buyTab.classList.toggle('active', mode === 'buy');
+  sellTab.classList.toggle('active', mode === 'sell');
+  const coinId = state.viewCoinId;
+  const coin = state.coins[coinId];
+  const holding = getUserHolding(state.userId, coin);
+  const points = state.user?.points || 0;
+  $('tradeCard').innerHTML = renderTradeForm(coinId, mode, coin, holding, points);
+  if (mode === 'buy') {
+    const inp = $('buyAmount');
+    if (inp) inp.addEventListener('input', updateBuyPreview);
+  } else {
+    const inp = $('sellAmount');
+    if (inp) inp.addEventListener('input', updateSellPreview);
+  }
+}
+
+function setBuyAmount(v) {
+  const inp = $('buyAmount');
+  if (inp) { inp.value = Math.floor(v); updateBuyPreview(); }
+}
+function setSellAmount(v) {
+  const inp = $('sellAmount');
+  if (inp) { inp.value = v.toFixed(6); updateSellPreview(); }
+}
+
+function updateBuyPreview() {
+  const inp = $('buyAmount');
+  const coin = state.coins[state.viewCoinId];
+  if (!inp || !coin) return;
+  const pts = parseFloat(inp.value) || 0;
+  const sim = simulateBuy(coin, pts);
+  const el = $('buyPreview');
+  if (el) el.textContent = `Получите: ~${fmtAmount(sim.out)} ${coin.symbol} за ${fmtNum(pts, 0)} pts`;
+}
+
+function updateSellPreview() {
+  const inp = $('sellAmount');
+  const coin = state.coins[state.viewCoinId];
+  if (!inp || !coin) return;
+  const amt = parseFloat(inp.value) || 0;
+  const sim = simulateSell(coin, amt);
+  const el = $('sellPreview');
+  if (el) el.textContent = `Получите: ~${fmtNum(sim.out, 2)} pts за ${fmtAmount(amt)} ${coin.symbol}`;
+}
+
+function attachCoinHandlers() {
+  const buyInp = $('buyAmount');
+  if (buyInp) buyInp.addEventListener('input', updateBuyPreview);
+  const sellInp = $('sellAmount');
+  if (sellInp) sellInp.addEventListener('input', updateSellPreview);
+}
+
+async function doBuy(coinId) {
+  const inp = $('buyAmount');
+  const pts = Math.floor(parseFloat(inp?.value) || 0);
+  if (pts <= 0) { toast('Введите сумму', 'error'); return; }
+  const btn = $('buyBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Покупка...'; }
+  await buyCoin(coinId, pts);
+  if (btn) { btn.disabled = false; btn.textContent = '🟢 Купить'; }
+}
+
+async function doSell(coinId) {
+  const inp = $('sellAmount');
+  const amt = parseFloat(inp?.value) || 0;
+  if (amt <= 0) { toast('Введите количество', 'error'); return; }
+  const btn = $('sellBtn');
+  if (btn) { btn.disabled = true; btn.textContent = 'Продажа...'; }
+  await sellCoin(coinId, amt);
+  if (btn) { btn.disabled = false; btn.textContent = '🔴 Продать'; }
+}
+
+// ============ EDIT COIN MODAL ============
+function openEditCoin(coinId) {
+  const coin = state.coins[coinId];
+  if (!coin) return;
+  const html = `
+    <div id="editModal" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:1500;display:flex;align-items:center;justify-content:center;padding:20px" onclick="if(event.target===this)closeEditModal()">
+      <div style="background:var(--bg2);border-radius:14px;padding:16px;width:100%;max-width:400px;max-height:90vh;overflow-y:auto">
+        <h3 style="margin:0 0 12px">Редактировать монету</h3>
+        <div class="field">
+          <label>Аватарка</label>
+          <div class="img-upload">
+            <div class="img-upload-preview" id="editAvatarPreview" onclick="document.getElementById('editAvatarInput').click()">
+              ${coin.avatar ? `<img src="${coin.avatar}">` : '📷'}
+            </div>
+            <div class="img-upload-info">Смена раз в 5 минут</div>
+            <input type="file" id="editAvatarInput" accept="image/*" style="display:none" />
+          </div>
+        </div>
+        <div class="field">
+          <label>Название</label>
+          <input id="editName" value="${esc(coin.name)}" maxlength="32" />
+        </div>
+        <div class="field">
+          <label>Символ</label>
+          <input id="editSymbol" value="${esc(coin.symbol)}" maxlength="8" style="text-transform:uppercase" />
+        </div>
+        <div class="field">
+          <label>Описание</label>
+          <textarea id="editDesc" maxlength="256">${esc(coin.description || '')}</textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" onclick="closeEditModal()">Отмена</button>
+          <button class="btn" id="saveEditBtn">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.insertAdjacentHTML('beforeend', html);
+
+  let newAvatar = undefined;
+  $('editAvatarInput').addEventListener('change', async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      newAvatar = await compressImage(file, 64, 0.7);
+      $('editAvatarPreview').innerHTML = `<img src="${newAvatar}">`;
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  $('saveEditBtn').addEventListener('click', async () => {
+    const data = {
+      name: $('editName').value,
+      symbol: $('editSymbol').value,
+      description: $('editDesc').value,
+    };
+    if (newAvatar !== undefined) data.avatar = newAvatar;
+    const ok = await updateCoin(coinId, data);
+    if (ok) closeEditModal();
+  });
+}
+function closeEditModal() {
+  const m = $('editModal');
+  if (m) m.remove();
+}
+
+// ============ GLOBAL EXPORTS ============
+window.setView = setView;
+window.openCoin = openCoin;
+window.claimDaily = claimDaily;
+window.doBuy = doBuy;
+window.doSell = doSell;
+window.setBuyAmount = setBuyAmount;
+window.setSellAmount = setSellAmount;
+window.switchTradeTab = switchTradeTab;
+window.setMarketSort = setMarketSort;
+window.goBack = goBack;
+window.openEditCoin = openEditCoin;
+window.closeEditModal = closeEditModal;
+
+// ============ START ============
+init();
+</script>
+</body>
+</html>
