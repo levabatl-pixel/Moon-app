@@ -220,6 +220,7 @@ body{
 .trade-type{font-weight:700; font-size:11px; padding:2px 6px; border-radius:4px; flex-shrink:0}
 .trade-buy{background:rgba(76,175,80,.2); color:var(--green)}
 .trade-sell{background:rgba(244,67,54,.2); color:var(--red)}
+.trade-out{background:rgba(255,183,77,.2); color:var(--yellow)}
 
 .img-upload{display:flex; align-items:center; gap:12px}
 .img-upload-preview{
@@ -273,6 +274,13 @@ body{
 .promo-row{display:flex; gap:8px}
 .promo-row input{flex:1; text-transform:uppercase; letter-spacing:.5px; font-weight:600}
 .promo-row .btn{width:auto; padding:10px 16px}
+
+.addr-box{
+  background:var(--bg3); padding:16px; border-radius:10px; text-align:center;
+  font-family:'SF Mono', Monaco, Consolas, monospace;
+  font-size:16px; font-weight:700; letter-spacing:1.5px;
+  word-break:break-all; margin-bottom:12px; user-select:all;
+}
 
 @media (prefers-reduced-motion: reduce){
   .view-enter-right,.view-exit-left,.view-enter-left,.view-exit-right,
@@ -333,17 +341,19 @@ const TG_BOT_TOKEN = '9011853520:AAHMXK0wAr5PQaai9sQVvdiBr0hLsxhND2E';
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// ============ DB ROOT (ВСЕ ДАННЫЕ MOON WALLET ВНУТРИ ЭТОГО КОНТЕЙНЕРА) ============
+// ============ DB ROOT ============
 const ROOT = 'moonApp';
-const DB_USERS  = `${ROOT}/users`;
-const DB_COINS  = `${ROOT}/coins`;
-const DB_TRADES = `${ROOT}/trades`;
-const DB_PROMOS = `${ROOT}/promocodes`;
+const DB_USERS     = `${ROOT}/users`;
+const DB_COINS     = `${ROOT}/coins`;
+const DB_TRADES    = `${ROOT}/trades`;
+const DB_PROMOS    = `${ROOT}/promocodes`;
+const DB_ADDRESSES = `${ROOT}/addresses`;
+const DB_TRANSFERS = `${ROOT}/transfers`;
 
-// Хелперы путей
 const pathUser   = (uid)  => `${DB_USERS}/${uid}`;
 const pathCoin   = (cid)  => `${DB_COINS}/${cid}`;
 const pathPromo  = (code) => `${DB_PROMOS}/${code}`;
+const pathAddr   = (addr) => `${DB_ADDRESSES}/${addr}`;
 
 // ============ CONSTANTS ============
 const DAILY_CLAIM = 100;
@@ -359,6 +369,9 @@ const MOON_RESERVE_COINS = 1_000_000;
 const DEFAULT_RESERVE_COINS = 100_000;
 const DEFAULT_BASE_PRICE = 1;
 
+const ADDR_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // без 0/O/1/I/L
+const ADDR_LENGTH = 10;
+
 const MOON_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#9db2d4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#ffffff" stroke-width="6"/><circle cx="54.5" cy="29.5" r="11.5" fill="#ffffff"/><circle cx="72" cy="50.5" r="11.5" fill="#ffffff"/><circle cx="37.5" cy="63.5" r="7.5" fill="#ffffff"/></svg>`;
 const MOON_AVATAR = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MOON_AVATAR_SVG);
 
@@ -367,8 +380,10 @@ const state = {
   userId: null,
   user: null,
   tgUser: null,
+  users: {},      // кэш всех пользователей (name/username/address) для отображения
   coins: {},
   trades: [],
+  transfers: [],
   view: 'wallet',
   viewCoinId: null,
   viewHistory: [],
@@ -390,7 +405,7 @@ function toast(msg, type = '') {
   t.textContent = msg;
   t.className = 'show ' + type;
   clearTimeout(t._timeout);
-  t._timeout = setTimeout(() => { t.className = type; }, 2500);
+  t._timeout = setTimeout(() => { t.className = type; }, 2800);
 }
 
 function fmtNum(n, dec = 2) {
@@ -436,6 +451,21 @@ function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+}
+
+// Отображаемое имя пользователя (юзернейм > имя > фолбэк по ID)
+function displayName(uid) {
+  if (!uid) return 'Unknown';
+  if (uid === 'system') return 'Moon Team';
+  if (uid === state.userId) return 'Вы';
+  const u = state.users[uid];
+  if (u) {
+    if (u.tgUsername) return '@' + u.tgUsername;
+    if (u.name) return u.name;
+  }
+  // Фолбэк — кусок ID
+  if (uid.length <= 14) return uid;
+  return uid.slice(0, 6) + '…' + uid.slice(-4);
 }
 
 function getCoinPrice(coin) {
@@ -541,6 +571,19 @@ async function compressImage(file, maxSize = 64, quality = 0.7) {
   });
 }
 
+// ============ ADDRESS ============
+async function generateUniqueAddress() {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    let addr = 'MW';
+    for (let i = 0; i < ADDR_LENGTH; i++) {
+      addr += ADDR_ALPHABET[Math.floor(Math.random() * ADDR_ALPHABET.length)];
+    }
+    const snap = await get(ref(db, pathAddr(addr)));
+    if (!snap.exists()) return addr;
+  }
+  throw new Error('Не удалось сгенерировать уникальный адрес');
+}
+
 // ============ BONDING CURVE ============
 function simulateBuy(coin, pointsIn) {
   const rp = coin.reservePoints || 0, rc = coin.reserveCoins || 0;
@@ -592,7 +635,9 @@ async function init() {
 async function ensureUser() {
   const uRef = ref(db, pathUser(state.userId));
   const snap = await get(uRef);
+
   if (!snap.exists()) {
+    const address = await generateUniqueAddress();
     const tg = state.tgUser;
     let name, avatar = '', tgUsername = '';
     if (tg) {
@@ -603,19 +648,43 @@ async function ensureUser() {
       name = 'Anon_' + state.userId.slice(-4);
     }
     await set(uRef, {
-      name, avatar, tgUsername,
+      name, avatar, tgUsername, address,
       points: 0, lastClaim: 0,
       createdAt: Date.now(), lastImageChange: 0,
     });
-  } else if (state.tgUser) {
-    const cur = snap.val();
-    const patch = {};
+    await set(ref(db, pathAddr(address)), state.userId);
+    console.log('[App] New user created, address:', address);
+    return;
+  }
+
+  // Миграция существующего пользователя
+  const cur = snap.val();
+  const patch = {};
+
+  // Адрес
+  if (!cur.address) {
+    const address = await generateUniqueAddress();
+    patch.address = address;
+    await set(ref(db, pathAddr(address)), state.userId);
+    console.log('[App] Migrated address:', address);
+  } else {
+    // Проверим/починим индекс
+    const idxSnap = await get(ref(db, pathAddr(cur.address)));
+    if (!idxSnap.exists()) {
+      await set(ref(db, pathAddr(cur.address)), state.userId);
+      console.log('[App] Repaired address index for', cur.address);
+    }
+  }
+
+  // TG sync
+  if (state.tgUser) {
     const tg = state.tgUser;
     const tgName = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || tg.username;
     if (tgName && cur.name !== tgName && !cur.nameManual) patch.name = tgName;
     if (tg.username && cur.tgUsername !== tg.username) patch.tgUsername = tg.username;
-    if (Object.keys(patch).length) await update(uRef, patch);
   }
+
+  if (Object.keys(patch).length) await update(uRef, patch);
 }
 
 async function ensureMoon() {
@@ -645,14 +714,64 @@ function subscribeAll() {
     state.user = snap.val();
     if (state.ready) render();
   });
+
+  // Кэш пользователей для отображения имён
+  onValue(ref(db, DB_USERS), (snap) => {
+    const v = snap.val() || {};
+    const cache = {};
+    for (const [uid, data] of Object.entries(v)) {
+      cache[uid] = {
+        name: data.name,
+        tgUsername: data.tgUsername,
+        address: data.address,
+      };
+    }
+    state.users = cache;
+    if (state.ready) render();
+  });
+
   onValue(ref(db, DB_COINS), (snap) => {
     state.coins = snap.val() || {};
     if (state.ready) render();
   });
+
   onValue(query(ref(db, DB_TRADES), orderByChild('timestamp'), limitToLast(50)), (snap) => {
     const v = snap.val() || {};
     state.trades = Object.entries(v).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.timestamp - a.timestamp);
     if (state.ready) render();
+  });
+
+  onValue(query(ref(db, DB_TRANSFERS), orderByChild('timestamp'), limitToLast(50)), (snap) => {
+    const v = snap.val() || {};
+    state.transfers = Object.entries(v).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.timestamp - a.timestamp);
+    if (state.ready) render();
+  });
+
+  // Входящие переводы — уведомления
+  onValue(ref(db, `${DB_USERS}/${state.userId}/incomingTransfers`), (snap) => {
+    const v = snap.val() || {};
+    const unseen = Object.entries(v).filter(([id, t]) => t && !t.seen);
+    if (unseen.length === 0) return;
+
+    if (unseen.length === 1) {
+      const [id, t] = unseen[0];
+      const fromUser = state.users[t.from];
+      const name = fromUser?.tgUsername
+        ? '@' + fromUser.tgUsername
+        : (fromUser?.name || t.fromName || displayName(t.from));
+      const assetStr = t.asset === 'points' ? 'поинтов' : (t.coinSymbol || 'монет');
+      const amountStr = t.asset === 'points' ? fmtNum(t.amount, 0) : fmtAmount(t.amount);
+      toast(`📥 +${amountStr} ${assetStr} от ${name}`, 'success');
+    } else {
+      toast(`📥 ${unseen.length} новых переводов`, 'success');
+    }
+
+    // Помечаем как seen (атомарно, мульти-путь)
+    const updates = {};
+    for (const [id] of unseen) {
+      updates[`${DB_USERS}/${state.userId}/incomingTransfers/${id}/seen`] = true;
+    }
+    update(ref(db), updates).catch(e => console.warn('mark seen error', e));
   });
 }
 
@@ -675,7 +794,7 @@ async function claimDaily() {
   else toast('Не удалось получить', 'error');
 }
 
-// ============ PROMO CODES ============
+// ============ PROMO ============
 async function redeemPromo(rawCode) {
   const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
   if (!code) { toast('Введите промокод', 'error'); return false; }
@@ -705,10 +824,7 @@ async function redeemPromo(rawCode) {
     return cur;
   });
 
-  if (!res.committed || pointsToAdd <= 0) {
-    toast('Не удалось активировать промокод', 'error');
-    return false;
-  }
+  if (!res.committed || pointsToAdd <= 0) { toast('Не удалось активировать', 'error'); return false; }
 
   const uRef = ref(db, pathUser(state.userId));
   await runTransaction(uRef, (cur) => {
@@ -733,7 +849,118 @@ async function doRedeemPromo() {
   if (ok && inp) inp.value = '';
 }
 
-// ============ TRADE ============
+// ============ TRANSFERS ============
+async function transferPoints(toUserId, amount) {
+  const senderRef = ref(db, `${DB_USERS}/${state.userId}/points`);
+  const uRes = await runTransaction(senderRef, (cur) => {
+    const pts = cur || 0;
+    if (pts < amount) return; // abort
+    return pts - amount;
+  });
+  if (!uRes.committed) return { ok: false, error: 'Недостаточно поинтов' };
+
+  const recipRef = ref(db, `${DB_USERS}/${toUserId}/points`);
+  const rRes = await runTransaction(recipRef, (cur) => {
+    return (cur || 0) + amount;
+  });
+  if (!rRes.committed) {
+    // refund
+    await runTransaction(senderRef, (cur) => (cur || 0) + amount);
+    return { ok: false, error: 'Не удалось зачислить средства' };
+  }
+  return { ok: true };
+}
+
+async function transferCoin(coinId, toUserId, amount) {
+  const cRef = ref(db, pathCoin(coinId));
+  const cRes = await runTransaction(cRef, (cur) => {
+    if (!cur) return cur;
+    const h = cur.holders?.[state.userId] || 0;
+    if (h + 1e-9 < amount) return; // abort
+    cur.holders = cur.holders || {};
+    cur.holders[state.userId] = Math.max(0, h - amount);
+    if (cur.holders[state.userId] < 1e-9) delete cur.holders[state.userId];
+    cur.holders[toUserId] = (cur.holders[toUserId] || 0) + amount;
+    return cur;
+  });
+  if (!cRes.committed) return { ok: false, error: 'Недостаточно монет' };
+  return { ok: true };
+}
+
+async function transferAsset(toAddressInput, asset, coinId, amount) {
+  const toAddress = String(toAddressInput || '').trim().toUpperCase();
+  if (!toAddress) return { ok: false, error: 'Введите адрес' };
+  if (!amount || amount <= 0) return { ok: false, error: 'Введите сумму' };
+
+  // Lookup
+  const addrSnap = await get(ref(db, pathAddr(toAddress)));
+  if (!addrSnap.exists()) return { ok: false, error: 'Адрес не найден' };
+  const toUserId = addrSnap.val();
+  if (toUserId === state.userId) return { ok: false, error: 'Нельзя отправить себе' };
+
+  const recipientSnap = await get(ref(db, pathUser(toUserId)));
+  if (!recipientSnap.exists()) return { ok: false, error: 'Получатель не найден' };
+  const recipient = recipientSnap.val();
+
+  // Normalize amount
+  let amt;
+  if (asset === 'points') {
+    amt = Math.floor(amount);
+    if (amt <= 0) return { ok: false, error: 'Некорректная сумма' };
+  } else {
+    amt = Number(amount);
+    if (isNaN(amt) || amt <= 0) return { ok: false, error: 'Некорректная сумма' };
+  }
+
+  // Determine coin details
+  let actualCoinId = null, coinSymbol = null;
+  if (asset === 'moon') {
+    actualCoinId = 'moon';
+    const c = state.coins.moon;
+    if (!c) return { ok: false, error: 'MOON не найден' };
+    coinSymbol = c.symbol;
+  } else if (asset === 'coin') {
+    actualCoinId = coinId;
+    const c = state.coins[coinId];
+    if (!c) return { ok: false, error: 'Монета не найдена' };
+    coinSymbol = c.symbol;
+  }
+
+  // Execute
+  let res;
+  if (asset === 'points') res = await transferPoints(toUserId, amt);
+  else res = await transferCoin(actualCoinId, toUserId, amt);
+  if (!res.ok) return res;
+
+  // Log transfer
+  const txRef = push(ref(db, DB_TRANSFERS));
+  await set(txRef, {
+    from: state.userId,
+    fromName: state.user?.name || 'Anon',
+    to: toUserId,
+    toName: recipient.name || 'Anon',
+    asset,
+    coinId: actualCoinId,
+    coinSymbol,
+    amount: amt,
+    timestamp: Date.now(),
+  });
+
+  // Notification
+  await push(ref(db, `${DB_USERS}/${toUserId}/incomingTransfers`), {
+    from: state.userId,
+    fromName: state.user?.name || 'Anon',
+    asset,
+    coinSymbol,
+    amount: amt,
+    timestamp: Date.now(),
+    seen: false,
+  });
+
+  return { ok: true, amount: amt, coinSymbol };
+}
+
+// ============ BUY / SELL ============
 async function buyCoin(coinId, pointsIn) {
   if (!pointsIn || pointsIn <= 0) { toast('Введите сумму', 'error'); return; }
   pointsIn = Math.floor(pointsIn);
@@ -1111,13 +1338,21 @@ function renderWallet() {
     </div>
 
     <div class="card">
+      <div class="card-title">Переводы</div>
+      <div class="btn-row" style="margin-top:0">
+        <button class="btn" onclick="openSendModal()">📤 Отправить</button>
+        <button class="btn secondary" onclick="openReceiveModal()">📥 Получить</button>
+      </div>
+      <div class="hint" style="font-size:11px;color:var(--text3);margin-top:8px">
+        Мгновенные переводы по адресу кошелька
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-title">🎟️ Промокод</div>
       <div class="promo-row">
         <input id="promoInput" placeholder="Введите код" maxlength="32" autocomplete="off" autocapitalize="characters" />
         <button class="btn" id="promoBtn" onclick="doRedeemPromo()">OK</button>
-      </div>
-      <div class="hint" style="font-size:11px;color:var(--text3);margin-top:6px">
-        Каждый код можно активировать один раз
       </div>
     </div>
 
@@ -1199,6 +1434,170 @@ function attachWalletHandlers() {
   }
 }
 
+// ============ SEND / RECEIVE MODALS ============
+function openSendModal() {
+  const u = state.user;
+  if (!u) return;
+  closeSendModal();
+
+  const options = [];
+  options.push({ value: 'points', label: `Поинты — ${fmtNum(u.points || 0, 0)} pts` });
+  const moon = state.coins.moon;
+  if (moon) {
+    const h = getUserHolding(state.userId, moon);
+    options.push({ value: 'moon', label: `MOON — ${fmtAmount(h)} MOON` });
+  }
+  for (const [id, coin] of Object.entries(state.coins)) {
+    if (coin.isMoon) continue;
+    const h = getUserHolding(state.userId, coin);
+    if (h > 0) {
+      options.push({ value: 'coin:' + id, label: `${coin.symbol} — ${fmtAmount(h)}` });
+    }
+  }
+
+  const html = `
+    <div class="modal-backdrop" id="sendModal" onclick="if(event.target===this)closeSendModal()">
+      <div class="modal-box">
+        <h3 style="margin:0 0 4px">Отправить средства</h3>
+        <div class="text-small text-muted mb">Перевод по адресу кошелька</div>
+        <div class="field">
+          <label>Адрес получателя</label>
+          <input id="sendAddress" placeholder="MW..." maxlength="20" autocomplete="off" autocapitalize="characters" style="font-family:monospace;letter-spacing:1px" />
+        </div>
+        <div class="field">
+          <label>Актив</label>
+          <select id="sendAsset">
+            ${options.map(o => `<option value="${esc(o.value)}">${esc(o.label)}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>Сумма</label>
+          <input id="sendAmount" type="number" min="0" step="any" placeholder="0" inputmode="decimal" />
+          <div class="hint" id="sendAvailable"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" onclick="closeSendModal()">Отмена</button>
+          <button class="btn" id="sendConfirmBtn">Отправить</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+
+  const updateAvail = () => {
+    const sel = $('sendAsset').value;
+    const el = $('sendAvailable');
+    const inp = $('sendAmount');
+    if (!sel || !el) return;
+    if (sel === 'points') {
+      el.textContent = `Доступно: ${fmtNum(u.points || 0, 0)} pts`;
+      if (inp) inp.step = '1';
+    } else if (sel === 'moon') {
+      el.textContent = `Доступно: ${fmtAmount(getUserHolding(state.userId, state.coins.moon))} MOON`;
+      if (inp) inp.step = '0.0001';
+    } else if (sel.startsWith('coin:')) {
+      const cid = sel.slice(5);
+      const c = state.coins[cid];
+      if (c) el.textContent = `Доступно: ${fmtAmount(getUserHolding(state.userId, c))} ${c.symbol}`;
+      if (inp) inp.step = '0.0001';
+    }
+  };
+  $('sendAsset').addEventListener('change', updateAvail);
+  updateAvail();
+
+  $('sendAddress').addEventListener('input', (e) => {
+    const v = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v !== e.target.value) e.target.value = v;
+  });
+
+  $('sendConfirmBtn').addEventListener('click', async () => {
+    const addr = $('sendAddress').value.trim();
+    const sel = $('sendAsset').value;
+    const amt = parseFloat($('sendAmount').value) || 0;
+
+    let asset, coinId = null;
+    if (sel === 'points') asset = 'points';
+    else if (sel === 'moon') { asset = 'moon'; coinId = 'moon'; }
+    else if (sel.startsWith('coin:')) { asset = 'coin'; coinId = sel.slice(5); }
+
+    const btn = $('sendConfirmBtn');
+    btn.disabled = true;
+    btn.textContent = 'Отправка...';
+
+    const res = await transferAsset(addr, asset, coinId, amt);
+    btn.disabled = false;
+    btn.textContent = 'Отправить';
+
+    if (res.ok) {
+      const assetStr = asset === 'points' ? 'поинтов' : (res.coinSymbol || '');
+      const amountStr = asset === 'points' ? fmtNum(amt, 0) : fmtAmount(amt);
+      toast(`Отправлено ${amountStr} ${assetStr}`, 'success');
+      closeSendModal();
+    } else {
+      toast(res.error, 'error');
+    }
+  });
+}
+function closeSendModal() { const m = $('sendModal'); if (m) m.remove(); }
+
+function openReceiveModal() {
+  const u = state.user;
+  if (!u) return;
+  if (!u.address) { toast('Адрес ещё не сгенерирован, попробуйте перезайти', 'error'); return; }
+  closeReceiveModal();
+  const addr = u.address;
+
+  const html = `
+    <div class="modal-backdrop" id="receiveModal" onclick="if(event.target===this)closeReceiveModal()">
+      <div class="modal-box">
+        <h3 style="margin:0 0 4px">Ваш адрес кошелька</h3>
+        <div class="text-small text-muted mb">Поделитесь им, чтобы получить перевод</div>
+        <div class="addr-box" id="myAddress">${esc(addr)}</div>
+        <div class="text-small text-muted" style="margin-bottom:12px">
+          Работает для поинтов, MOON и любой другой монеты
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" onclick="closeReceiveModal()">Закрыть</button>
+          <button class="btn" id="copyAddrBtn">📋 Копировать</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn secondary" id="shareAddrBtn">📨 Поделиться</button>
+        </div>
+      </div>
+    </div>`;
+  document.body.insertAdjacentHTML('beforeend', html);
+
+  $('copyAddrBtn').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(addr);
+      toast('Адрес скопирован', 'success');
+    } catch (e) {
+      // Фолбэк
+      const el = $('myAddress');
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try { document.execCommand('copy'); toast('Адрес скопирован', 'success'); }
+      catch { toast('Не удалось скопировать', 'error'); }
+      sel.removeAllRanges();
+    }
+  });
+
+  $('shareAddrBtn').addEventListener('click', async () => {
+    const text = `Мой адрес Moon Wallet: ${addr}`;
+    const tg = window.Telegram?.WebApp;
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(text)}`);
+    } else if (navigator.share) {
+      try { await navigator.share({ text }); } catch {}
+    } else {
+      try { await navigator.clipboard.writeText(text); toast('Скопировано', 'success'); } catch {}
+    }
+  });
+}
+function closeReceiveModal() { const m = $('receiveModal'); if (m) m.remove(); }
+
 // ============ VIEW: MARKET ============
 function renderMarket() {
   return `
@@ -1237,7 +1636,7 @@ function renderMarketList() {
         ${avatarHtml(c.avatar, c.symbol?.[0], '')}
         <div class="coin-info">
           <div class="coin-name">${esc(c.name)} ${c.isMoon ? '<span class="pill moon">MOON</span>' : ''}</div>
-          <div class="coin-symbol">${esc(c.symbol)} · Cap ${fmtNum(cap, 0)} pts</div>
+          <div class="coin-symbol">${esc(c.symbol)} · ${esc(displayName(c.creator))}</div>
         </div>
         <div class="coin-price">
           <div class="coin-price-main">${fmtPrice(price)} pts</div>
@@ -1295,18 +1694,9 @@ function renderCreate() {
           <input type="file" id="avatarInput" accept="image/*" style="display:none" />
         </div>
       </div>
-      <div class="field">
-        <label>Название *</label>
-        <input id="coinName" maxlength="32" placeholder="Например, Doge Moon" />
-      </div>
-      <div class="field">
-        <label>Символ *</label>
-        <input id="coinSymbol" maxlength="8" placeholder="DOGE" style="text-transform:uppercase" />
-      </div>
-      <div class="field">
-        <label>Описание</label>
-        <textarea id="coinDesc" maxlength="256" placeholder="Расскажите о своей монете..."></textarea>
-      </div>
+      <div class="field"><label>Название *</label><input id="coinName" maxlength="32" placeholder="Например, Doge Moon" /></div>
+      <div class="field"><label>Символ *</label><input id="coinSymbol" maxlength="8" placeholder="DOGE" style="text-transform:uppercase" /></div>
+      <div class="field"><label>Описание</label><textarea id="coinDesc" maxlength="256" placeholder="Расскажите о своей монете..."></textarea></div>
       <div class="field">
         <label>Стартовая цена (pts) *</label>
         <input id="coinBasePrice" type="number" min="0.1" max="1000" step="0.1" value="1" />
@@ -1392,6 +1782,17 @@ function renderProfile() {
         </div>
       </div>
       <input type="file" id="profileAvatarInput" accept="image/*" style="display:none" />
+
+      ${u.address ? `
+        <div class="divider"></div>
+        <div class="text-small text-muted mb">Адрес кошелька</div>
+        <div class="addr-box" style="padding:10px;font-size:14px;margin-bottom:8px">${esc(u.address)}</div>
+        <div class="btn-row" style="margin-top:0">
+          <button class="btn secondary small" onclick="openReceiveModal()">📥 Получить</button>
+          <button class="btn secondary small" onclick="openSendModal()">📤 Отправить</button>
+        </div>
+      ` : ''}
+
       <div class="btn-row">
         <button class="btn secondary small" id="editNameBtn">✏️ Изменить имя</button>
       </div>`;
@@ -1429,19 +1830,43 @@ function renderProfile() {
   }
   html += `</div>`;
 
+  // Переводы пользователя
+  const myTransfers = state.transfers
+    .filter(t => t.from === state.userId || t.to === state.userId)
+    .slice(0, 10);
+  if (myTransfers.length > 0) {
+    html += `<div class="card"><div class="card-title">Переводы</div>`;
+    for (const t of myTransfers) {
+      const isOut = t.from === state.userId;
+      const otherUid = isOut ? t.to : t.from;
+      const otherName = displayName(otherUid);
+      const assetLabel = t.asset === 'points' ? 'pts' : (t.coinSymbol || '');
+      const amountStr = t.asset === 'points' ? fmtNum(t.amount, 0) : fmtAmount(t.amount);
+      html += `
+        <div class="trade-row">
+          <span class="trade-type ${isOut ? 'trade-out' : 'trade-buy'}">${isOut ? 'OUT' : 'IN'}</span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+            ${isOut ? '→ ' : '← '}${esc(otherName)}
+          </span>
+          <span class="text-muted">${amountStr} ${esc(assetLabel)}</span>
+          <span class="text-muted">${fmtTime(t.timestamp)}</span>
+        </div>`;
+    }
+    html += `</div>`;
+  }
+
   html += `<div class="card"><div class="card-title">🏆 Топ холдеров MOON</div>`;
   if (topHolders.length === 0) html += `<div class="text-small text-muted">Пока никто не держит MOON</div>`;
   else {
     for (let i = 0; i < topHolders.length; i++) {
       const h = topHolders[i];
       const isMe = h.uid === state.userId;
+      const name = isMe ? '<b>Вы</b>' : esc(displayName(h.uid));
       html += `
         <div class="holder-row">
           <div class="holder-rank">${i + 1}</div>
           ${avatarHtml(MOON_AVATAR, 'M', 'sm')}
-          <div style="flex:1;font-size:13px">
-            ${isMe ? '<b>Вы</b>' : `<span class="text-muted">${esc(h.uid.slice(0, 10))}...</span>`}
-          </div>
+          <div style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</div>
           <div class="holder-amount">${fmtAmount(h.amt)} MOON</div>
         </div>`;
     }
@@ -1454,11 +1879,12 @@ function renderProfile() {
     for (const t of state.trades.slice(0, 15)) {
       const isBuy = t.type === 'buy';
       const isMe = t.userId === state.userId;
+      const name = isMe ? '<b>Вы</b>' : esc(displayName(t.userId));
       html += `
         <div class="trade-row">
           <span class="trade-type ${isBuy ? 'trade-buy' : 'trade-sell'}">${isBuy ? 'BUY' : 'SELL'}</span>
           <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-            ${isMe ? '<b>Вы</b>' : esc(t.userName || 'Anon')} · ${esc(t.coinSymbol)}
+            ${name} · ${esc(t.coinSymbol)}
           </span>
           <span class="text-muted">${fmtAmount(t.amount)}</span>
         </div>`;
@@ -1517,7 +1943,7 @@ function renderCoinDetail(coinId) {
           <div style="font-size:18px;font-weight:700">
             ${esc(coin.name)} ${coin.isMoon ? '<span class="pill moon">MOON</span>' : ''}
           </div>
-          <div class="text-muted text-small">${esc(coin.symbol)}</div>
+          <div class="text-muted text-small">${esc(coin.symbol)} · ${esc(displayName(coin.creator))}</div>
           <div class="text-small" style="margin-top:4px">
             <span style="font-size:22px;font-weight:700">${fmtPrice(price)}</span>
             <span class="text-muted"> pts</span>
@@ -1550,6 +1976,16 @@ function renderCoinDetail(coinId) {
       ${renderTradeForm(coinId, 'buy', coin, holding, points)}
     </div>`;
 
+  if (holding > 0) {
+    html += `
+      <div class="card">
+        <div class="card-title">Отправить монету</div>
+        <div class="btn-row">
+          <button class="btn secondary small" onclick="openSendModalWithCoin('${coinId}')">📤 Отправить ${esc(coin.symbol)}</button>
+        </div>
+      </div>`;
+  }
+
   if (isCreator && !coin.isMoon) {
     html += `
       <div class="card">
@@ -1565,13 +2001,12 @@ function renderCoinDetail(coinId) {
     for (let i = 0; i < holders.length; i++) {
       const h = holders[i];
       const isMe = h.uid === state.userId;
+      const name = isMe ? '<b>Вы</b>' : esc(displayName(h.uid));
       html += `
         <div class="holder-row">
           <div class="holder-rank">${i + 1}</div>
           ${avatarHtml('', '🪙', 'sm')}
-          <div style="flex:1;font-size:13px">
-            ${isMe ? '<b>Вы</b>' : `<span class="text-muted">${esc(h.uid.slice(0, 10))}...</span>`}
-          </div>
+          <div style="flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name}</div>
           <div class="holder-amount">${fmtAmount(h.amt)}</div>
         </div>`;
     }
@@ -1700,6 +2135,20 @@ async function doSell(coinId) {
   if (btn) { btn.disabled = false; btn.textContent = '🔴 Продать'; }
 }
 
+// Открыть send-модалку с предвыбранной монетой
+function openSendModalWithCoin(coinId) {
+  openSendModal();
+  setTimeout(() => {
+    const sel = $('sendAsset');
+    if (sel) {
+      // Найдём option с coin:coinId или moon
+      const value = coinId === 'moon' ? 'moon' : ('coin:' + coinId);
+      sel.value = value;
+      sel.dispatchEvent(new Event('change'));
+    }
+  }, 50);
+}
+
 // ============ EDIT COIN MODAL ============
 function openEditCoin(coinId) {
   const coin = state.coins[coinId];
@@ -1768,6 +2217,11 @@ window.goBack = goBack;
 window.openEditCoin = openEditCoin;
 window.closeEditModal = closeEditModal;
 window.doRedeemPromo = doRedeemPromo;
+window.openSendModal = openSendModal;
+window.closeSendModal = closeSendModal;
+window.openReceiveModal = openReceiveModal;
+window.closeReceiveModal = closeReceiveModal;
+window.openSendModalWithCoin = openSendModalWithCoin;
 
 // ============ START ============
 init();
