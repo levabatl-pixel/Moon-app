@@ -20,55 +20,28 @@ body{
   background:var(--bg); color:var(--text);
   font-size:15px; line-height:1.4;
 }
-#app{
-  max-width:480px; margin:0 auto; height:100vh; height:100dvh;
-  display:flex; flex-direction:column; position:relative;
-  background:var(--bg); overflow:hidden;
-}
-.header{
-  height:56px; display:flex; align-items:center; padding:0 8px;
-  background:var(--bg2); border-bottom:1px solid var(--border);
-  flex-shrink:0; gap:4px; position:relative; z-index:5;
-}
-.header h1{
-  font-size:17px; font-weight:600; margin:0; flex:1;
-  text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-  animation:titleIn .25s ease;
-}
+#app{max-width:480px; margin:0 auto; height:100vh; height:100dvh; display:flex; flex-direction:column; position:relative; background:var(--bg); overflow:hidden;}
+.header{height:56px; display:flex; align-items:center; padding:0 8px; background:var(--bg2); border-bottom:1px solid var(--border); flex-shrink:0; gap:4px; position:relative; z-index:5;}
+.header h1{font-size:17px; font-weight:600; margin:0; flex:1; text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; animation:titleIn .25s ease;}
 @keyframes titleIn{from{opacity:.4;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
-.icon-btn{
-  width:40px; height:40px; border:none; background:transparent;
-  color:var(--text); font-size:20px; cursor:pointer; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  transition:background .15s, transform .1s;
-  font-family:inherit; flex-shrink:0;
-}
+.icon-btn{width:40px; height:40px; border:none; background:transparent; color:var(--text); font-size:20px; cursor:pointer; border-radius:50%; display:flex; align-items:center; justify-content:center; transition:background .15s, transform .1s; font-family:inherit; flex-shrink:0;}
 .icon-btn:hover{background:var(--bg3)}
 .icon-btn:active{background:var(--bg4); transform:scale(.9)}
 .icon-btn:disabled{opacity:.4; cursor:default}
-.header-logo{
-  width:32px; height:32px; border-radius:50%; overflow:hidden; flex-shrink:0;
-  margin-left:8px; box-shadow:0 0 0 2px rgba(157,178,212,.3);
-  background:#9db2d4;
-}
-.header-logo svg{width:100%; height:100%; display:block}
+.header-logo{width:32px; height:32px; border-radius:50%; overflow:hidden; flex-shrink:0; margin-left:8px; box-shadow:0 0 0 2px rgba(157,178,212,.3); background:#9db2d4;}
+.header-logo svg{width:100%; height:100%; display:block;}
 
 .main{flex:1; position:relative; overflow:hidden; background:var(--bg);}
-.view-wrap{
-  position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
-  padding:12px; -webkit-overflow-scrolling:touch;
-  will-change:transform,opacity;
-}
+.view-wrap{position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; padding:12px; -webkit-overflow-scrolling:touch; will-change:transform,opacity;}
 .view-wrap::-webkit-scrollbar{width:6px}
 .view-wrap::-webkit-scrollbar-thumb{background:var(--bg4); border-radius:3px}
-
+.view-wrap.no-pad{padding:0;}
 .view-enter-right{animation:enterRight .38s cubic-bezier(.16,1,.3,1) both}
-.view-exit-left  {animation:exitLeft  .28s cubic-bezier(.4,0,.6,1) both; pointer-events:none}
-.view-enter-left {animation:enterLeft .38s cubic-bezier(.16,1,.3,1) both}
-.view-exit-right {animation:exitRight .28s cubic-bezier(.4,0,.6,1) both; pointer-events:none}
-.view-enter-fade {animation:enterFade .28s cubic-bezier(.2,.8,.2,1) both}
-.view-exit-fade  {animation:exitFade  .2s cubic-bezier(.2,.8,.2,1) both; pointer-events:none}
-
+.view-exit-left{animation:exitLeft .28s cubic-bezier(.4,0,.6,1) both; pointer-events:none}
+.view-enter-left{animation:enterLeft .38s cubic-bezier(.16,1,.3,1) both}
+.view-exit-right{animation:exitRight .28s cubic-bezier(.4,0,.6,1) both; pointer-events:none}
+.view-enter-fade{animation:enterFade .28s cubic-bezier(.2,.8,.2,1) both}
+.view-exit-fade{animation:exitFade .2s cubic-bezier(.2,.8,.2,1) both; pointer-events:none}
 @keyframes enterRight{from{transform:translate3d(64px,0,0) scale(.98); opacity:0} to{transform:translate3d(0,0,0) scale(1); opacity:1}}
 @keyframes exitLeft{from{transform:translate3d(0,0,0) scale(1); opacity:1} to{transform:translate3d(-48px,0,0) scale(.97); opacity:0}}
 @keyframes enterLeft{from{transform:translate3d(-64px,0,0) scale(.98); opacity:0} to{transform:translate3d(0,0,0) scale(1); opacity:1}}
@@ -76,54 +49,25 @@ body{
 @keyframes enterFade{from{opacity:0; transform:translate3d(0,10px,0)} to{opacity:1; transform:translate3d(0,0,0)}}
 @keyframes exitFade{from{opacity:1; transform:translate3d(0,0,0)} to{opacity:0; transform:translate3d(0,-8px,0)}}
 
-.tabbar{
-  height:56px; display:flex; background:var(--bg2);
-  border-top:1px solid var(--border); flex-shrink:0;
-  position:relative; z-index:5;
-}
-.tab{
-  flex:1; background:none; border:none; color:var(--text2);
-  cursor:pointer; font-size:11px; padding:6px 0;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:2px; transition:color .2s; position:relative;
-  font-family:inherit;
-}
+.tabbar{height:56px; display:flex; background:var(--bg2); border-top:1px solid var(--border); flex-shrink:0; position:relative; z-index:5;}
+.tab{flex:1; background:none; border:none; color:var(--text2); cursor:pointer; font-size:10px; padding:6px 0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; transition:color .2s; position:relative; font-family:inherit;}
 .tab .tab-icon{font-size:20px; line-height:1; transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
 .tab.active{color:var(--accent)}
 .tab.active .tab-icon{transform:scale(1.18) translateY(-1px)}
 .tab:active .tab-icon{transform:scale(.9)}
-.tab.active::after{
-  content:''; position:absolute; top:0; left:20%; right:20%; height:2px;
-  background:var(--accent); border-radius:0 0 2px 2px;
-  animation:tabUnderline .25s ease;
-}
+.tab.active::after{content:''; position:absolute; top:0; left:20%; right:20%; height:2px; background:var(--accent); border-radius:0 0 2px 2px; animation:tabUnderline .25s ease;}
 @keyframes tabUnderline{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
 
-.card{
-  background:var(--bg2); border-radius:12px; padding:14px;
-  margin-bottom:10px; border:1px solid var(--border);
-  animation:cardIn .3s cubic-bezier(.22,.9,.25,1) both;
-}
+.card{background:var(--bg2); border-radius:12px; padding:14px; margin-bottom:10px; border:1px solid var(--border); animation:cardIn .3s cubic-bezier(.22,.9,.25,1) both;}
 @keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 .card-title{font-size:13px; color:var(--text2); margin:0 0 8px; font-weight:500; text-transform:uppercase; letter-spacing:.4px}
 .balance{font-size:32px; font-weight:700; margin:0}
 .balance-sub{font-size:13px; color:var(--text2); margin-top:4px}
 
-.coin-row{
-  display:flex; align-items:center; gap:12px; padding:12px;
-  background:var(--bg2); border-radius:12px; margin-bottom:8px;
-  cursor:pointer; transition:background .15s, transform .1s; border:1px solid var(--border);
-  animation:cardIn .3s cubic-bezier(.22,.9,.25,1) both;
-}
+.coin-row{display:flex; align-items:center; gap:12px; padding:12px; background:var(--bg2); border-radius:12px; margin-bottom:8px; cursor:pointer; transition:background .15s, transform .1s; border:1px solid var(--border); animation:cardIn .3s cubic-bezier(.22,.9,.25,1) both;}
 .coin-row:hover{background:var(--bg3)}
 .coin-row:active{background:var(--bg4); transform:scale(.985)}
-.avatar{
-  width:44px; height:44px; border-radius:50%; flex-shrink:0;
-  background:var(--bg4); display:flex; align-items:center; justify-content:center;
-  font-weight:700; font-size:18px; color:var(--text);
-  overflow:hidden; border:1px solid var(--border);
-  position:relative;
-}
+.avatar{width:44px; height:44px; border-radius:50%; flex-shrink:0; background:var(--bg4); display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; color:var(--text); overflow:hidden; border:1px solid var(--border); position:relative;}
 .avatar-letter{position:absolute; inset:0; display:flex; align-items:center; justify-content:center}
 .avatar img, .avatar > svg{position:relative; z-index:1; width:100%; height:100%; object-fit:cover; display:block}
 .avatar.lg{width:72px; height:72px; font-size:28px}
@@ -141,21 +85,12 @@ body{
 
 .field{margin-bottom:12px}
 .field label{display:block; font-size:13px; color:var(--text2); margin-bottom:6px; font-weight:500}
-.field input, .field textarea, .field select{
-  width:100%; background:var(--bg3); border:1px solid var(--border);
-  color:var(--text); padding:10px 12px; border-radius:10px;
-  font-size:15px; font-family:inherit; outline:none;
-  transition:border-color .15s, background .15s;
-}
+.field input, .field textarea, .field select{width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:10px 12px; border-radius:10px; font-size:15px; font-family:inherit; outline:none; transition:border-color .15s, background .15s;}
 .field input:focus, .field textarea:focus, .field select:focus{border-color:var(--accent); background:var(--bg2)}
 .field textarea{resize:vertical; min-height:70px; max-height:140px}
 .field .hint{font-size:11px; color:var(--text3); margin-top:4px}
 
-.btn{
-  width:100%; background:var(--accent); color:#fff; border:none;
-  padding:12px; border-radius:10px; font-size:15px; font-weight:600;
-  cursor:pointer; font-family:inherit; transition:background .15s, transform .1s;
-}
+.btn{width:100%; background:var(--accent); color:#fff; border:none; padding:12px; border-radius:10px; font-size:15px; font-weight:600; cursor:pointer; font-family:inherit; transition:background .15s, transform .1s;}
 .btn:hover{background:var(--accent2)}
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.5; cursor:default; transform:none}
@@ -187,27 +122,13 @@ body{
 .chart{width:100%; height:80px; display:block; margin:8px 0}
 .chart-empty{height:80px; display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:13px;}
 
-#toast{
-  position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px);
-  background:var(--bg4); color:var(--text); padding:10px 18px; border-radius:20px;
-  font-size:14px; font-weight:500; opacity:0; pointer-events:none;
-  transition:opacity .2s, transform .2s; z-index:1000;
-  max-width:90%; text-align:center; box-shadow:0 4px 16px rgba(0,0,0,.4);
-}
+#toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--bg4); color:var(--text); padding:10px 18px; border-radius:20px; font-size:14px; font-weight:500; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:1000; max-width:90%; text-align:center; box-shadow:0 4px 16px rgba(0,0,0,.4);}
 #toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
 #toast.success{background:var(--green)}
 #toast.error{background:var(--red)}
 
-#loading{
-  position:fixed; inset:0; background:var(--bg); display:flex;
-  align-items:center; justify-content:center; z-index:2000;
-  font-size:15px; color:var(--text2); flex-direction:column; gap:12px;
-}
-.spinner{
-  width:32px; height:32px; border:3px solid var(--bg3);
-  border-top-color:var(--accent); border-radius:50%;
-  animation:spin 1s linear infinite;
-}
+#loading{position:fixed; inset:0; background:var(--bg); display:flex; align-items:center; justify-content:center; z-index:2000; font-size:15px; color:var(--text2); flex-direction:column; gap:12px;}
+.spinner{width:32px; height:32px; border:3px solid var(--bg3); border-top-color:var(--accent); border-radius:50%; animation:spin 1s linear infinite;}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 .holder-row{display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border);}
@@ -223,13 +144,7 @@ body{
 .trade-out{background:rgba(255,183,77,.2); color:var(--yellow)}
 
 .img-upload{display:flex; align-items:center; gap:12px}
-.img-upload-preview{
-  width:64px; height:64px; border-radius:50%; background:var(--bg4);
-  display:flex; align-items:center; justify-content:center;
-  overflow:hidden; flex-shrink:0; border:2px dashed var(--border);
-  cursor:pointer; font-size:24px; color:var(--text3);
-  transition:border-color .15s, background .15s;
-}
+.img-upload-preview{width:64px; height:64px; border-radius:50%; background:var(--bg4); display:flex; align-items:center; justify-content:center; overflow:hidden; flex-shrink:0; border:2px dashed var(--border); cursor:pointer; font-size:24px; color:var(--text3); transition:border-color .15s, background .15s;}
 .img-upload-preview:hover{border-color:var(--accent); background:var(--bg3)}
 .img-upload-preview img{width:100%; height:100%; object-fit:cover}
 .img-upload-info{flex:1; font-size:12px; color:var(--text2)}
@@ -237,20 +152,11 @@ body{
 .empty{text-align:center; padding:40px 20px; color:var(--text3)}
 .empty-icon{font-size:48px; margin-bottom:12px; opacity:.6}
 
-.search-input{
-  width:100%; background:var(--bg3); border:1px solid var(--border);
-  color:var(--text); padding:10px 14px; border-radius:20px;
-  font-size:15px; outline:none; margin-bottom:12px;
-  transition:border-color .15s;
-}
+.search-input{width:100%; background:var(--bg3); border:1px solid var(--border); color:var(--text); padding:10px 14px; border-radius:20px; font-size:15px; outline:none; margin-bottom:12px; transition:border-color .15s;}
 .search-input:focus{border-color:var(--accent)}
 
 .segmented{display:flex; background:var(--bg3); border-radius:10px; padding:3px; margin-bottom:12px;}
-.segmented button{
-  flex:1; background:none; border:none; color:var(--text2);
-  padding:8px; border-radius:8px; font-size:13px; font-weight:600;
-  cursor:pointer; font-family:inherit; transition:background .2s, color .2s;
-}
+.segmented button{flex:1; background:none; border:none; color:var(--text2); padding:8px; border-radius:8px; font-size:13px; font-weight:600; cursor:pointer; font-family:inherit; transition:background .2s, color .2s;}
 .segmented button.active{background:var(--accent); color:#fff}
 
 .stats-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px}
@@ -258,29 +164,44 @@ body{
 .stat-label{font-size:11px; color:var(--text2); margin-bottom:4px}
 .stat-value{font-size:15px; font-weight:600}
 
-.modal-backdrop{
-  position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1500;
-  display:flex; align-items:center; justify-content:center; padding:20px;
-  animation:fadeIn .2s ease both;
-}
+.modal-backdrop{position:fixed; inset:0; background:rgba(0,0,0,.7); z-index:1500; display:flex; align-items:center; justify-content:center; padding:20px; animation:fadeIn .2s ease both;}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.modal-box{
-  background:var(--bg2); border-radius:14px; padding:16px;
-  width:100%; max-width:400px; max-height:90vh; overflow-y:auto;
-  animation:modalIn .25s cubic-bezier(.34,1.56,.64,1) both;
-}
+.modal-box{background:var(--bg2); border-radius:14px; padding:16px; width:100%; max-width:400px; max-height:90vh; overflow-y:auto; animation:modalIn .25s cubic-bezier(.34,1.56,.64,1) both;}
 @keyframes modalIn{from{opacity:0;transform:scale(.92) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
 
 .promo-row{display:flex; gap:8px}
 .promo-row input{flex:1; text-transform:uppercase; letter-spacing:.5px; font-weight:600}
 .promo-row .btn{width:auto; padding:10px 16px}
 
-.addr-box{
-  background:var(--bg3); padding:16px; border-radius:10px; text-align:center;
-  font-family:'SF Mono', Monaco, Consolas, monospace;
-  font-size:16px; font-weight:700; letter-spacing:1.5px;
-  word-break:break-all; margin-bottom:12px; user-select:all;
+.addr-box{background:var(--bg3); padding:16px; border-radius:10px; text-align:center; font-family:'SF Mono', Monaco, Consolas, monospace; font-size:16px; font-weight:700; letter-spacing:1.5px; word-break:break-all; margin-bottom:12px; user-select:all;}
+
+/* === GAMES === */
+.game-wrap{position:relative; width:100%; height:100%; overflow:hidden; background:#1a2942;}
+.game-wrap canvas{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+.game-hud{position:absolute; top:12px; left:12px; right:12px; display:flex; pointer-events:none; z-index:2;}
+.game-score{font-size:32px; font-weight:700; color:#fff; text-shadow:0 2px 6px rgba(0,0,0,.6); line-height:1;}
+.game-score-label{font-size:11px; color:rgba(255,255,255,.75); text-transform:uppercase; letter-spacing:.5px; margin-bottom:2px; font-weight:600;}
+.game-over{position:absolute; inset:0; background:rgba(0,0,0,.75); display:flex; align-items:center; justify-content:center; padding:20px; z-index:3;}
+.game-over-card{background:var(--bg2); border-radius:14px; padding:24px; text-align:center; max-width:320px; width:100%; animation:modalIn .25s cubic-bezier(.34,1.56,.64,1) both;}
+
+.game-menu-card{background:var(--bg2); border-radius:12px; padding:16px; margin-bottom:10px; border:1px solid var(--border); cursor:pointer; transition:background .15s, transform .1s; animation:cardIn .3s cubic-bezier(.22,.9,.25,1) both;}
+.game-menu-card:hover{background:var(--bg3)}
+.game-menu-card:active{background:var(--bg4); transform:scale(.985)}
+.game-menu-icon{font-size:40px; line-height:1; flex-shrink:0;}
+.game-menu-title{font-weight:700; font-size:17px; margin-bottom:4px;}
+.game-menu-desc{font-size:13px; color:var(--text2);}
+
+.coinflip-wrap{display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; padding:20px; background:linear-gradient(160deg,#1a2942 0%,#17212b 100%);}
+.coinflip-coin{font-size:140px; margin-bottom:24px; line-height:1; filter:drop-shadow(0 4px 12px rgba(255,183,77,.5)); user-select:none;}
+.coinflip-coin.spinning{animation:coinSpin 1.5s cubic-bezier(.4,0,.6,1);}
+@keyframes coinSpin{
+  0%{transform:rotateY(0deg) scale(1);}
+  25%{transform:rotateY(360deg) scale(1.15);}
+  50%{transform:rotateY(720deg) scale(1);}
+  75%{transform:rotateY(1080deg) scale(1.15);}
+  100%{transform:rotateY(1440deg) scale(1);}
 }
+.coinflip-result{font-size:17px; font-weight:600; text-align:center; min-height:24px; margin-bottom:8px;}
 
 @media (prefers-reduced-motion: reduce){
   .view-enter-right,.view-exit-left,.view-enter-left,.view-exit-right,
@@ -303,6 +224,9 @@ body{
   <div class="tabbar" id="tabbar">
     <button class="tab active" data-tab="wallet" onclick="setView('wallet')">
       <span class="tab-icon">💼</span><span>Кошелёк</span>
+    </button>
+    <button class="tab" data-tab="games" onclick="setView('games')">
+      <span class="tab-icon">🎮</span><span>Игры</span>
     </button>
     <button class="tab" data-tab="market" onclick="setView('market')">
       <span class="tab-icon">📈</span><span>Рынок</span>
@@ -368,28 +292,28 @@ const MOON_RESERVE_POINTS = 10_000_000;
 const MOON_RESERVE_COINS = 1_000_000;
 const DEFAULT_RESERVE_COINS = 100_000;
 const DEFAULT_BASE_PRICE = 1;
-
-const ADDR_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // без 0/O/1/I/L
+const ADDR_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ADDR_LENGTH = 10;
+
+// Игры
+const FLAPPY_PTS_PER_PIPE = 5;
+const CATCH_PTS_PER_COIN = 5;
+const CATCH_DURATION = 30;
+const COINFLIP_WIN_PTS = 15;
+const COINFLIP_COOLDOWN = 60 * 1000;
+
+const GAME_VIEWS = ['game-flappy', 'game-catch', 'game-coin'];
+function isGameView(v) { return GAME_VIEWS.includes(v); }
 
 const MOON_AVATAR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#9db2d4"/><circle cx="50" cy="50" r="41" fill="none" stroke="#ffffff" stroke-width="6"/><circle cx="54.5" cy="29.5" r="11.5" fill="#ffffff"/><circle cx="72" cy="50.5" r="11.5" fill="#ffffff"/><circle cx="37.5" cy="63.5" r="7.5" fill="#ffffff"/></svg>`;
 const MOON_AVATAR = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(MOON_AVATAR_SVG);
 
 // ============ STATE ============
 const state = {
-  userId: null,
-  user: null,
-  tgUser: null,
-  users: {},      // кэш всех пользователей (name/username/address) для отображения
-  coins: {},
-  trades: [],
-  transfers: [],
-  view: 'wallet',
-  viewCoinId: null,
-  viewHistory: [],
-  scrollByView: {},
-  marketSort: 'cap',
-  marketQuery: '',
+  userId: null, user: null, tgUser: null,
+  users: {}, coins: {}, trades: [], transfers: [],
+  view: 'wallet', viewCoinId: null, viewHistory: [],
+  scrollByView: {}, marketSort: 'cap', marketQuery: '',
   ready: false,
   _lastRendered: { view: null, coinId: null },
 };
@@ -452,8 +376,6 @@ function esc(s) {
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
 }
-
-// Отображаемое имя пользователя (юзернейм > имя > фолбэк по ID)
 function displayName(uid) {
   if (!uid) return 'Unknown';
   if (uid === 'system') return 'Moon Team';
@@ -463,7 +385,6 @@ function displayName(uid) {
     if (u.tgUsername) return '@' + u.tgUsername;
     if (u.name) return u.name;
   }
-  // Фолбэк — кусок ID
   if (uid.length <= 14) return uid;
   return uid.slice(0, 6) + '…' + uid.slice(-4);
 }
@@ -530,7 +451,6 @@ async function initTelegram() {
     tg.setBackgroundColor?.('#17212b');
     tg.disableVerticalSwipes?.();
   } catch (e) { console.warn('TG chrome config error', e); }
-
   const initData = tg.initData;
   if (!initData) { console.log('[TG] No initData'); return tg.initDataUnsafe?.user || null; }
   const valid = await validateInitData(initData, TG_BOT_TOKEN);
@@ -603,7 +523,6 @@ async function init() {
   try {
     const lt = $('loadingText');
     if (lt) lt.textContent = 'Авторизация...';
-
     const tgUser = await initTelegram();
     if (tgUser) {
       state.tgUser = tgUser;
@@ -614,12 +533,10 @@ async function init() {
       state.userId = getLocalUserId();
       console.warn('[App] Local mode:', state.userId);
     }
-
     if (lt) lt.textContent = 'Загрузка кошелька...';
     await ensureUser();
     await ensureMoon();
     subscribeAll();
-
     state.ready = true;
     $('loading').style.display = 'none';
     render(true);
@@ -635,7 +552,6 @@ async function init() {
 async function ensureUser() {
   const uRef = ref(db, pathUser(state.userId));
   const snap = await get(uRef);
-
   if (!snap.exists()) {
     const address = await generateUniqueAddress();
     const tg = state.tgUser;
@@ -653,37 +569,25 @@ async function ensureUser() {
       createdAt: Date.now(), lastImageChange: 0,
     });
     await set(ref(db, pathAddr(address)), state.userId);
-    console.log('[App] New user created, address:', address);
+    console.log('[App] New user, address:', address);
     return;
   }
-
-  // Миграция существующего пользователя
   const cur = snap.val();
   const patch = {};
-
-  // Адрес
   if (!cur.address) {
     const address = await generateUniqueAddress();
     patch.address = address;
     await set(ref(db, pathAddr(address)), state.userId);
-    console.log('[App] Migrated address:', address);
   } else {
-    // Проверим/починим индекс
     const idxSnap = await get(ref(db, pathAddr(cur.address)));
-    if (!idxSnap.exists()) {
-      await set(ref(db, pathAddr(cur.address)), state.userId);
-      console.log('[App] Repaired address index for', cur.address);
-    }
+    if (!idxSnap.exists()) await set(ref(db, pathAddr(cur.address)), state.userId);
   }
-
-  // TG sync
   if (state.tgUser) {
     const tg = state.tgUser;
     const tgName = [tg.first_name, tg.last_name].filter(Boolean).join(' ') || tg.username;
     if (tgName && cur.name !== tgName && !cur.nameManual) patch.name = tgName;
     if (tg.username && cur.tgUsername !== tg.username) patch.tgUsername = tg.username;
   }
-
   if (Object.keys(patch).length) await update(uRef, patch);
 }
 
@@ -694,8 +598,7 @@ async function ensureMoon() {
     await set(moonRef, {
       name: 'Moon', symbol: 'MOON',
       description: 'Нативная валюта Moon Wallet. Все монеты построены на блокчейне MOON.',
-      avatar: MOON_AVATAR,
-      creator: 'system',
+      avatar: MOON_AVATAR, creator: 'system',
       createdAt: Date.now(), updatedAt: Date.now(),
       reservePoints: MOON_RESERVE_POINTS,
       reserveCoins: MOON_RESERVE_COINS,
@@ -714,45 +617,33 @@ function subscribeAll() {
     state.user = snap.val();
     if (state.ready) render();
   });
-
-  // Кэш пользователей для отображения имён
   onValue(ref(db, DB_USERS), (snap) => {
     const v = snap.val() || {};
     const cache = {};
     for (const [uid, data] of Object.entries(v)) {
-      cache[uid] = {
-        name: data.name,
-        tgUsername: data.tgUsername,
-        address: data.address,
-      };
+      cache[uid] = { name: data.name, tgUsername: data.tgUsername, address: data.address };
     }
     state.users = cache;
     if (state.ready) render();
   });
-
   onValue(ref(db, DB_COINS), (snap) => {
     state.coins = snap.val() || {};
     if (state.ready) render();
   });
-
   onValue(query(ref(db, DB_TRADES), orderByChild('timestamp'), limitToLast(50)), (snap) => {
     const v = snap.val() || {};
     state.trades = Object.entries(v).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.timestamp - a.timestamp);
     if (state.ready) render();
   });
-
   onValue(query(ref(db, DB_TRANSFERS), orderByChild('timestamp'), limitToLast(50)), (snap) => {
     const v = snap.val() || {};
     state.transfers = Object.entries(v).map(([id, t]) => ({ id, ...t })).sort((a, b) => b.timestamp - a.timestamp);
     if (state.ready) render();
   });
-
-  // Входящие переводы — уведомления
   onValue(ref(db, `${DB_USERS}/${state.userId}/incomingTransfers`), (snap) => {
     const v = snap.val() || {};
     const unseen = Object.entries(v).filter(([id, t]) => t && !t.seen);
     if (unseen.length === 0) return;
-
     if (unseen.length === 1) {
       const [id, t] = unseen[0];
       const fromUser = state.users[t.from];
@@ -765,8 +656,6 @@ function subscribeAll() {
     } else {
       toast(`📥 ${unseen.length} новых переводов`, 'success');
     }
-
-    // Помечаем как seen (атомарно, мульти-путь)
     const updates = {};
     for (const [id] of unseen) {
       updates[`${DB_USERS}/${state.userId}/incomingTransfers/${id}/seen`] = true;
@@ -779,9 +668,7 @@ function subscribeAll() {
 async function claimDaily() {
   const u = state.user;
   if (!u) return;
-  if (u.lastClaim && (Date.now() - u.lastClaim) < CLAIM_COOLDOWN) {
-    toast('Уже получено сегодня', 'error'); return;
-  }
+  if (u.lastClaim && (Date.now() - u.lastClaim) < CLAIM_COOLDOWN) { toast('Уже получено сегодня', 'error'); return; }
   const uRef = ref(db, pathUser(state.userId));
   const res = await runTransaction(uRef, (cur) => {
     if (!cur) return cur;
@@ -794,23 +681,30 @@ async function claimDaily() {
   else toast('Не удалось получить', 'error');
 }
 
+async function awardPoints(pts, reason = '') {
+  if (pts <= 0) return;
+  const uRef = ref(db, pathUser(state.userId));
+  const res = await runTransaction(uRef, (cur) => {
+    if (!cur) return cur;
+    cur.points = (cur.points || 0) + pts;
+    return cur;
+  });
+  if (res.committed) toast(`+${pts} pts!${reason ? ' ' + reason : ''}`, 'success');
+  else toast('Не удалось начислить', 'error');
+}
+
 // ============ PROMO ============
 async function redeemPromo(rawCode) {
   const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
   if (!code) { toast('Введите промокод', 'error'); return false; }
   if (code.length < 2) { toast('Слишком короткий код', 'error'); return false; }
-
   const codeRef = ref(db, pathPromo(code));
   const snap = await get(codeRef);
   if (!snap.exists()) { toast('Промокод не найден', 'error'); return false; }
-
   const promo = snap.val();
   if (promo.active === false) { toast('Промокод деактивирован', 'error'); return false; }
   if (promo.usedBy?.[state.userId]) { toast('Вы уже использовали этот код', 'error'); return false; }
-  if (promo.type === 'limited' && (promo.uses || 0) >= (promo.maxUses || 0)) {
-    toast('Промокод исчерпан', 'error'); return false;
-  }
-
+  if (promo.type === 'limited' && (promo.uses || 0) >= (promo.maxUses || 0)) { toast('Промокод исчерпан', 'error'); return false; }
   let pointsToAdd = 0;
   const res = await runTransaction(codeRef, (cur) => {
     if (!cur) return cur;
@@ -823,23 +717,14 @@ async function redeemPromo(rawCode) {
     pointsToAdd = cur.points || 0;
     return cur;
   });
-
   if (!res.committed || pointsToAdd <= 0) { toast('Не удалось активировать', 'error'); return false; }
-
   const uRef = ref(db, pathUser(state.userId));
-  await runTransaction(uRef, (cur) => {
-    if (!cur) return cur;
-    cur.points = (cur.points || 0) + pointsToAdd;
-    return cur;
-  });
-
+  await runTransaction(uRef, (cur) => { if (!cur) return cur; cur.points = (cur.points || 0) + pointsToAdd; return cur; });
   toast(`+${pointsToAdd} поинтов! 🎉`, 'success');
   return true;
 }
-
 async function doRedeemPromo() {
-  const inp = $('promoInput');
-  const btn = $('promoBtn');
+  const inp = $('promoInput'), btn = $('promoBtn');
   if (!inp) return;
   const code = inp.value.trim();
   if (!code) { toast('Введите код', 'error'); return; }
@@ -853,30 +738,24 @@ async function doRedeemPromo() {
 async function transferPoints(toUserId, amount) {
   const senderRef = ref(db, `${DB_USERS}/${state.userId}/points`);
   const uRes = await runTransaction(senderRef, (cur) => {
-    const pts = cur || 0;
-    if (pts < amount) return; // abort
-    return pts - amount;
+    if ((cur || 0) < amount) return;
+    return (cur || 0) - amount;
   });
   if (!uRes.committed) return { ok: false, error: 'Недостаточно поинтов' };
-
   const recipRef = ref(db, `${DB_USERS}/${toUserId}/points`);
-  const rRes = await runTransaction(recipRef, (cur) => {
-    return (cur || 0) + amount;
-  });
+  const rRes = await runTransaction(recipRef, (cur) => (cur || 0) + amount);
   if (!rRes.committed) {
-    // refund
     await runTransaction(senderRef, (cur) => (cur || 0) + amount);
     return { ok: false, error: 'Не удалось зачислить средства' };
   }
   return { ok: true };
 }
-
 async function transferCoin(coinId, toUserId, amount) {
   const cRef = ref(db, pathCoin(coinId));
   const cRes = await runTransaction(cRef, (cur) => {
     if (!cur) return cur;
     const h = cur.holders?.[state.userId] || 0;
-    if (h + 1e-9 < amount) return; // abort
+    if (h + 1e-9 < amount) return;
     cur.holders = cur.holders || {};
     cur.holders[state.userId] = Math.max(0, h - amount);
     if (cur.holders[state.userId] < 1e-9) delete cur.holders[state.userId];
@@ -886,33 +765,20 @@ async function transferCoin(coinId, toUserId, amount) {
   if (!cRes.committed) return { ok: false, error: 'Недостаточно монет' };
   return { ok: true };
 }
-
 async function transferAsset(toAddressInput, asset, coinId, amount) {
   const toAddress = String(toAddressInput || '').trim().toUpperCase();
   if (!toAddress) return { ok: false, error: 'Введите адрес' };
   if (!amount || amount <= 0) return { ok: false, error: 'Введите сумму' };
-
-  // Lookup
   const addrSnap = await get(ref(db, pathAddr(toAddress)));
   if (!addrSnap.exists()) return { ok: false, error: 'Адрес не найден' };
   const toUserId = addrSnap.val();
   if (toUserId === state.userId) return { ok: false, error: 'Нельзя отправить себе' };
-
   const recipientSnap = await get(ref(db, pathUser(toUserId)));
   if (!recipientSnap.exists()) return { ok: false, error: 'Получатель не найден' };
   const recipient = recipientSnap.val();
-
-  // Normalize amount
   let amt;
-  if (asset === 'points') {
-    amt = Math.floor(amount);
-    if (amt <= 0) return { ok: false, error: 'Некорректная сумма' };
-  } else {
-    amt = Number(amount);
-    if (isNaN(amt) || amt <= 0) return { ok: false, error: 'Некорректная сумма' };
-  }
-
-  // Determine coin details
+  if (asset === 'points') { amt = Math.floor(amount); if (amt <= 0) return { ok: false, error: 'Некорректная сумма' }; }
+  else { amt = Number(amount); if (isNaN(amt) || amt <= 0) return { ok: false, error: 'Некорректная сумма' }; }
   let actualCoinId = null, coinSymbol = null;
   if (asset === 'moon') {
     actualCoinId = 'moon';
@@ -925,38 +791,21 @@ async function transferAsset(toAddressInput, asset, coinId, amount) {
     if (!c) return { ok: false, error: 'Монета не найдена' };
     coinSymbol = c.symbol;
   }
-
-  // Execute
   let res;
   if (asset === 'points') res = await transferPoints(toUserId, amt);
   else res = await transferCoin(actualCoinId, toUserId, amt);
   if (!res.ok) return res;
-
-  // Log transfer
   const txRef = push(ref(db, DB_TRANSFERS));
   await set(txRef, {
-    from: state.userId,
-    fromName: state.user?.name || 'Anon',
-    to: toUserId,
-    toName: recipient.name || 'Anon',
-    asset,
-    coinId: actualCoinId,
-    coinSymbol,
-    amount: amt,
-    timestamp: Date.now(),
+    from: state.userId, fromName: state.user?.name || 'Anon',
+    to: toUserId, toName: recipient.name || 'Anon',
+    asset, coinId: actualCoinId, coinSymbol,
+    amount: amt, timestamp: Date.now(),
   });
-
-  // Notification
   await push(ref(db, `${DB_USERS}/${toUserId}/incomingTransfers`), {
-    from: state.userId,
-    fromName: state.user?.name || 'Anon',
-    asset,
-    coinSymbol,
-    amount: amt,
-    timestamp: Date.now(),
-    seen: false,
+    from: state.userId, fromName: state.user?.name || 'Anon',
+    asset, coinSymbol, amount: amt, timestamp: Date.now(), seen: false,
   });
-
   return { ok: true, amount: amt, coinSymbol };
 }
 
@@ -968,7 +817,6 @@ async function buyCoin(coinId, pointsIn) {
   if (!u || (u.points || 0) < pointsIn) { toast('Недостаточно поинтов', 'error'); return; }
   const coin = state.coins[coinId];
   if (!coin) { toast('Монета не найдена', 'error'); return; }
-
   const uRef = ref(db, pathUser(state.userId));
   const uRes = await runTransaction(uRef, (cur) => {
     if (!cur || (cur.points || 0) < pointsIn) return;
@@ -976,7 +824,6 @@ async function buyCoin(coinId, pointsIn) {
     return cur;
   });
   if (!uRes.committed) { toast('Недостаточно поинтов', 'error'); return; }
-
   let coinsOut = 0;
   const cRef = ref(db, pathCoin(coinId));
   const cRes = await runTransaction(cRef, (cur) => {
@@ -992,12 +839,10 @@ async function buyCoin(coinId, pointsIn) {
     cur.priceHistory = (cur.priceHistory || []).concat([{ t: Date.now(), p: newPrice }]).slice(-MAX_HISTORY);
     return cur;
   });
-
   if (!cRes.committed || coinsOut <= 0) {
     await runTransaction(uRef, (cur) => { if (!cur) return cur; cur.points = (cur.points || 0) + pointsIn; return cur; });
     toast('Сделка не удалась', 'error'); return;
   }
-
   await push(ref(db, DB_TRADES), {
     userId: state.userId, userName: state.user?.name || 'Anon',
     coinId, coinName: coin.name, coinSymbol: coin.symbol,
@@ -1006,14 +851,12 @@ async function buyCoin(coinId, pointsIn) {
   });
   toast(`Куплено ${fmtAmount(coinsOut)} ${coin.symbol}`, 'success');
 }
-
 async function sellCoin(coinId, coinsIn) {
   if (!coinsIn || coinsIn <= 0) { toast('Введите количество', 'error'); return; }
   const coin = state.coins[coinId];
   if (!coin) return;
   const holding = getUserHolding(state.userId, coin);
   if (coinsIn > holding + 1e-9) { toast('Недостаточно монет', 'error'); return; }
-
   let pointsOut = 0;
   const cRef = ref(db, pathCoin(coinId));
   const cRes = await runTransaction(cRef, (cur) => {
@@ -1031,12 +874,9 @@ async function sellCoin(coinId, coinsIn) {
     cur.priceHistory = (cur.priceHistory || []).concat([{ t: Date.now(), p: newPrice }]).slice(-MAX_HISTORY);
     return cur;
   });
-
   if (!cRes.committed || pointsOut <= 0) { toast('Сделка не удалась', 'error'); return; }
-
   const uRef = ref(db, pathUser(state.userId));
   await runTransaction(uRef, (cur) => { if (!cur) return cur; cur.points = (cur.points || 0) + pointsOut; return cur; });
-
   await push(ref(db, DB_TRADES), {
     userId: state.userId, userName: state.user?.name || 'Anon',
     coinId, coinName: coin.name, coinSymbol: coin.symbol,
@@ -1050,7 +890,6 @@ async function sellCoin(coinId, coinsIn) {
 async function createCoin(data) {
   const u = state.user;
   if (!u || (u.points || 0) < CREATE_COST) { toast('Нужно 1000 поинтов', 'error'); return false; }
-
   const coinId = 'c_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
   const basePrice = Math.max(0.1, Math.min(1000, Number(data.basePrice) || DEFAULT_BASE_PRICE));
   const coin = {
@@ -1066,7 +905,6 @@ async function createCoin(data) {
     priceHistory: [], holders: {},
     lastImageChange: data.avatar ? Date.now() : 0,
   };
-
   const uRef = ref(db, pathUser(state.userId));
   const uRes = await runTransaction(uRef, (cur) => {
     if (!cur || (cur.points || 0) < CREATE_COST) return;
@@ -1074,7 +912,6 @@ async function createCoin(data) {
     return cur;
   });
   if (!uRes.committed) { toast('Недостаточно поинтов', 'error'); return false; }
-
   try {
     await set(ref(db, pathCoin(coinId)), coin);
     toast('Монета создана!', 'success');
@@ -1085,24 +922,19 @@ async function createCoin(data) {
     return false;
   }
 }
-
 async function updateCoin(coinId, data) {
   const coin = state.coins[coinId];
   if (!coin) return;
   if (coin.creator !== state.userId) { toast('Вы не создатель', 'error'); return false; }
   if (coin.isMoon) { toast('Нельзя редактировать MOON', 'error'); return false; }
-
   const patch = {
     name: (data.name || coin.name).trim().slice(0, 32),
     symbol: (data.symbol || coin.symbol).trim().toUpperCase().slice(0, 8),
     description: (data.description ?? coin.description).trim().slice(0, 256),
     updatedAt: Date.now(),
   };
-
   if (data.avatar !== undefined && data.avatar !== coin.avatar) {
-    if (Date.now() - (coin.lastImageChange || 0) < IMAGE_COOLDOWN) {
-      toast('Аватар можно менять раз в 5 минут', 'error'); return false;
-    }
+    if (Date.now() - (coin.lastImageChange || 0) < IMAGE_COOLDOWN) { toast('Аватар можно менять раз в 5 минут', 'error'); return false; }
     patch.avatar = data.avatar;
     patch.lastImageChange = Date.now();
   }
@@ -1110,19 +942,13 @@ async function updateCoin(coinId, data) {
   toast('Монета обновлена', 'success');
   return true;
 }
-
 async function updateProfile(data) {
   const u = state.user;
   if (!u) return false;
   const patch = {};
-  if (data.name !== undefined) {
-    patch.name = data.name.trim().slice(0, 32);
-    patch.nameManual = true;
-  }
+  if (data.name !== undefined) { patch.name = data.name.trim().slice(0, 32); patch.nameManual = true; }
   if (data.avatar !== undefined) {
-    if (Date.now() - (u.lastImageChange || 0) < IMAGE_COOLDOWN) {
-      toast('Аватар можно менять раз в 5 минут', 'error'); return false;
-    }
+    if (Date.now() - (u.lastImageChange || 0) < IMAGE_COOLDOWN) { toast('Аватар можно менять раз в 5 минут', 'error'); return false; }
     patch.avatar = data.avatar;
     patch.lastImageChange = Date.now();
   }
@@ -1134,29 +960,23 @@ async function updateProfile(data) {
 // ============ NAVIGATION ============
 function setView(view, coinId = null, pushHistory = false) {
   if (view === state.view && coinId === state.viewCoinId) return;
-
   const curWrap = document.querySelector('.view-wrap:last-child');
   if (curWrap) state.scrollByView[state.view] = curWrap.scrollTop;
-
   if (view === 'create' && state.view !== 'create') _createAvatarData = '';
-
   if (pushHistory) {
     state.viewHistory.push({ view: state.view, coinId: state.viewCoinId });
     if (state.viewHistory.length > 20) state.viewHistory.shift();
   } else if (view !== 'coin') {
     state.viewHistory = [];
   }
-
   state.view = view;
   state.viewCoinId = coinId;
   render();
 }
-
 function openCoin(coinId) {
   if (state.view === 'coin' && state.viewCoinId === coinId) return;
   setView('coin', coinId, true);
 }
-
 function goBack() {
   const prev = state.viewHistory.pop();
   if (prev) {
@@ -1173,14 +993,14 @@ function goBack() {
 // ============ RENDER ============
 function render(force = false) {
   if (!state.ready) return;
-
   const prev = state._lastRendered;
   const viewChanged = prev.view !== state.view || prev.coinId !== state.viewCoinId;
 
+  // Не перерисовываем игру на апдейтах Firebase
+  if (isGameView(state.view) && !viewChanged && !force) return;
+
   let title = 'Moon Wallet';
   let content = '';
-  const showBack = state.view === 'coin';
-  const showTabs = state.view !== 'coin';
 
   if (state.view === 'coin') {
     const coin = state.coins[state.viewCoinId];
@@ -1190,6 +1010,13 @@ function render(force = false) {
   else if (state.view === 'market') { title = 'Рынок'; content = renderMarket(); }
   else if (state.view === 'create') { title = 'Создать монету'; content = renderCreate(); }
   else if (state.view === 'profile') { title = 'Профиль'; content = renderProfile(); }
+  else if (state.view === 'games') { title = 'Мини-игры'; content = renderGames(); }
+  else if (state.view === 'game-flappy') { title = 'Flappy Moon'; content = renderFlappyGame(); }
+  else if (state.view === 'game-catch') { title = 'Ловец'; content = renderCatchGame(); }
+  else if (state.view === 'game-coin') { title = 'Монетка'; content = renderCoinflipGame(); }
+
+  const showBack = state.view === 'coin' || isGameView(state.view);
+  const showTabs = !showBack;
 
   $('headerTitle').textContent = title;
   $('backBtn').style.display = showBack ? 'flex' : 'none';
@@ -1198,13 +1025,11 @@ function render(force = false) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === state.view));
 
   const main = $('main');
-
   if (viewChanged || force) {
     animateTransition(main, content, prev, { view: state.view, coinId: state.viewCoinId });
   } else {
     inPlaceUpdate(main, content);
   }
-
   state._lastRendered = { view: state.view, coinId: state.viewCoinId };
   attachViewHandlers();
 
@@ -1223,14 +1048,16 @@ function animateTransition(main, content, prev, next) {
   let enterCls = 'view-enter-fade', exitCls = 'view-exit-fade';
   if (next.view === 'coin' && prev.view !== 'coin') { enterCls = 'view-enter-right'; exitCls = 'view-exit-left'; }
   else if (prev.view === 'coin' && next.view !== 'coin') { enterCls = 'view-enter-left'; exitCls = 'view-exit-right'; }
-  else if (prev.view === 'coin' && next.view === 'coin' && prev.coinId !== next.coinId) { enterCls = 'view-enter-right'; exitCls = 'view-exit-left'; }
+  else if (next.view === 'coin' && prev.view === 'coin' && prev.coinId !== next.coinId) { enterCls = 'view-enter-right'; exitCls = 'view-exit-left'; }
+  else if (isGameView(next.view) && !isGameView(prev.view)) { enterCls = 'view-enter-right'; exitCls = 'view-exit-left'; }
+  else if (!isGameView(next.view) && isGameView(prev.view)) { enterCls = 'view-enter-left'; exitCls = 'view-exit-right'; }
 
   const existing = main.querySelectorAll('.view-wrap');
   const oldWrap = existing[existing.length - 1];
   for (let i = 0; i < existing.length - 1; i++) existing[i].remove();
 
   const newWrap = document.createElement('div');
-  newWrap.className = 'view-wrap ' + enterCls;
+  newWrap.className = 'view-wrap ' + enterCls + (isGameView(state.view) ? ' no-pad' : '');
   newWrap.innerHTML = content;
   main.appendChild(newWrap);
 
@@ -1244,16 +1071,12 @@ function animateTransition(main, content, prev, next) {
 function inPlaceUpdate(main, content) {
   const wrap = main.querySelector('.view-wrap:last-child');
   if (!wrap) { main.innerHTML = `<div class="view-wrap">${content}</div>`; return; }
-
   const inputs = wrap.querySelectorAll('input, textarea');
   const saved = {};
-  inputs.forEach(el => {
-    if (el.id) saved[el.id] = { value: el.value, focused: el === document.activeElement };
-  });
+  inputs.forEach(el => { if (el.id) saved[el.id] = { value: el.value, focused: el === document.activeElement }; });
   const scrollTop = wrap.scrollTop;
   wrap.innerHTML = content;
   wrap.scrollTop = scrollTop;
-
   Object.entries(saved).forEach(([id, info]) => {
     const el = document.getElementById(id);
     if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') && !el.disabled) {
@@ -1266,7 +1089,6 @@ function inPlaceUpdate(main, content) {
       }
     }
   });
-
   if (state.view === 'create' && _createAvatarData) {
     const prev = document.getElementById('avatarPreview');
     if (prev) prev.innerHTML = `<img src="${_createAvatarData}">`;
@@ -1283,6 +1105,9 @@ function attachViewHandlers() {
   if (state.view === 'coin') attachCoinHandlers();
   if (state.view === 'market') attachMarketHandlers();
   if (state.view === 'wallet') attachWalletHandlers();
+  if (state.view === 'game-flappy') startFlappy();
+  if (state.view === 'game-catch') startCatch();
+  if (state.view === 'game-coin') attachCoinflipHandlers();
 }
 
 // ============ AVATAR HTML ============
@@ -1307,7 +1132,6 @@ function avatarHtml(avatar, letter, cls = '') {
 function renderWallet() {
   const u = state.user;
   if (!u) return '<div class="empty">Загрузка...</div>';
-
   const points = u.points || 0;
   const now = Date.now();
   const canClaim = !u.lastClaim || (now - u.lastClaim) >= CLAIM_COOLDOWN;
@@ -1357,14 +1181,8 @@ function renderWallet() {
     </div>
 
     <div class="stats-grid">
-      <div class="stat">
-        <div class="stat-label">Портфель</div>
-        <div class="stat-value">${fmtNum(totalValue, 2)} pts</div>
-      </div>
-      <div class="stat">
-        <div class="stat-label">Монет в холде</div>
-        <div class="stat-value">${holdings.length}</div>
-      </div>
+      <div class="stat"><div class="stat-label">Портфель</div><div class="stat-value">${fmtNum(totalValue, 2)} pts</div></div>
+      <div class="stat"><div class="stat-label">Монет в холде</div><div class="stat-value">${holdings.length}</div></div>
     </div>
 
     <div class="card-title">Мои монеты</div>`;
@@ -1401,7 +1219,6 @@ function renderWallet() {
         </div>`;
     }
   }
-
   if (myTrades.length > 0) {
     html += `<div class="card-title mt">Последние сделки</div>`;
     for (const t of myTrades) {
@@ -1439,7 +1256,6 @@ function openSendModal() {
   const u = state.user;
   if (!u) return;
   closeSendModal();
-
   const options = [];
   options.push({ value: 'points', label: `Поинты — ${fmtNum(u.points || 0, 0)} pts` });
   const moon = state.coins.moon;
@@ -1450,11 +1266,8 @@ function openSendModal() {
   for (const [id, coin] of Object.entries(state.coins)) {
     if (coin.isMoon) continue;
     const h = getUserHolding(state.userId, coin);
-    if (h > 0) {
-      options.push({ value: 'coin:' + id, label: `${coin.symbol} — ${fmtAmount(h)}` });
-    }
+    if (h > 0) options.push({ value: 'coin:' + id, label: `${coin.symbol} — ${fmtAmount(h)}` });
   }
-
   const html = `
     <div class="modal-backdrop" id="sendModal" onclick="if(event.target===this)closeSendModal()">
       <div class="modal-box">
@@ -1488,13 +1301,9 @@ function openSendModal() {
     const el = $('sendAvailable');
     const inp = $('sendAmount');
     if (!sel || !el) return;
-    if (sel === 'points') {
-      el.textContent = `Доступно: ${fmtNum(u.points || 0, 0)} pts`;
-      if (inp) inp.step = '1';
-    } else if (sel === 'moon') {
-      el.textContent = `Доступно: ${fmtAmount(getUserHolding(state.userId, state.coins.moon))} MOON`;
-      if (inp) inp.step = '0.0001';
-    } else if (sel.startsWith('coin:')) {
+    if (sel === 'points') { el.textContent = `Доступно: ${fmtNum(u.points || 0, 0)} pts`; if (inp) inp.step = '1'; }
+    else if (sel === 'moon') { el.textContent = `Доступно: ${fmtAmount(getUserHolding(state.userId, state.coins.moon))} MOON`; if (inp) inp.step = '0.0001'; }
+    else if (sel.startsWith('coin:')) {
       const cid = sel.slice(5);
       const c = state.coins[cid];
       if (c) el.textContent = `Доступно: ${fmtAmount(getUserHolding(state.userId, c))} ${c.symbol}`;
@@ -1513,28 +1322,20 @@ function openSendModal() {
     const addr = $('sendAddress').value.trim();
     const sel = $('sendAsset').value;
     const amt = parseFloat($('sendAmount').value) || 0;
-
     let asset, coinId = null;
     if (sel === 'points') asset = 'points';
     else if (sel === 'moon') { asset = 'moon'; coinId = 'moon'; }
     else if (sel.startsWith('coin:')) { asset = 'coin'; coinId = sel.slice(5); }
-
     const btn = $('sendConfirmBtn');
-    btn.disabled = true;
-    btn.textContent = 'Отправка...';
-
+    btn.disabled = true; btn.textContent = 'Отправка...';
     const res = await transferAsset(addr, asset, coinId, amt);
-    btn.disabled = false;
-    btn.textContent = 'Отправить';
-
+    btn.disabled = false; btn.textContent = 'Отправить';
     if (res.ok) {
       const assetStr = asset === 'points' ? 'поинтов' : (res.coinSymbol || '');
       const amountStr = asset === 'points' ? fmtNum(amt, 0) : fmtAmount(amt);
       toast(`Отправлено ${amountStr} ${assetStr}`, 'success');
       closeSendModal();
-    } else {
-      toast(res.error, 'error');
-    }
+    } else { toast(res.error, 'error'); }
   });
 }
 function closeSendModal() { const m = $('sendModal'); if (m) m.remove(); }
@@ -1542,10 +1343,9 @@ function closeSendModal() { const m = $('sendModal'); if (m) m.remove(); }
 function openReceiveModal() {
   const u = state.user;
   if (!u) return;
-  if (!u.address) { toast('Адрес ещё не сгенерирован, попробуйте перезайти', 'error'); return; }
+  if (!u.address) { toast('Адрес ещё не сгенерирован', 'error'); return; }
   closeReceiveModal();
   const addr = u.address;
-
   const html = `
     <div class="modal-backdrop" id="receiveModal" onclick="if(event.target===this)closeReceiveModal()">
       <div class="modal-box">
@@ -1571,7 +1371,6 @@ function openReceiveModal() {
       await navigator.clipboard.writeText(addr);
       toast('Адрес скопирован', 'success');
     } catch (e) {
-      // Фолбэк
       const el = $('myAddress');
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -1598,6 +1397,501 @@ function openReceiveModal() {
 }
 function closeReceiveModal() { const m = $('receiveModal'); if (m) m.remove(); }
 
+// ============ VIEW: GAMES ============
+function renderGames() {
+  return `
+    <div class="card">
+      <div class="card-title">Играй и зарабатывай</div>
+      <div class="text-small text-muted">Все награды зачисляются мгновенно на баланс кошелька</div>
+    </div>
+
+    <div class="game-menu-card" onclick="setView('game-flappy', null, true)">
+      <div class="row">
+        <div class="game-menu-icon">🌙</div>
+        <div style="flex:1">
+          <div class="game-menu-title">Flappy Moon</div>
+          <div class="game-menu-desc">Пролетай между колоннами · +${FLAPPY_PTS_PER_PIPE} pts за каждую</div>
+        </div>
+        <div style="font-size:20px;color:var(--text2)">→</div>
+      </div>
+    </div>
+
+    <div class="game-menu-card" onclick="setView('game-catch', null, true)">
+      <div class="row">
+        <div class="game-menu-icon">🎯</div>
+        <div style="flex:1">
+          <div class="game-menu-title">Ловец поинтов</div>
+          <div class="game-menu-desc">Води пальцем, лови монеты · +${CATCH_PTS_PER_COIN} pts за штуку</div>
+        </div>
+        <div style="font-size:20px;color:var(--text2)">→</div>
+      </div>
+    </div>
+
+    <div class="game-menu-card" onclick="setView('game-coin', null, true)">
+      <div class="row">
+        <div class="game-menu-icon">🪙</div>
+        <div style="flex:1">
+          <div class="game-menu-title">Монетка</div>
+          <div class="game-menu-desc">50/50 · +${COINFLIP_WIN_PTS} pts при удаче, минута кулдауна при провале</div>
+        </div>
+        <div style="font-size:20px;color:var(--text2)">→</div>
+      </div>
+    </div>
+  `;
+}
+
+// ============ GAME: FLAPPY MOON ============
+function renderFlappyGame() {
+  return `
+    <div class="game-wrap">
+      <canvas id="flappyCanvas"></canvas>
+      <div class="game-hud">
+        <div class="game-score" id="flappyScore">0</div>
+      </div>
+      <div class="game-over" id="flappyOver" style="display:none"></div>
+    </div>`;
+}
+
+function startFlappy() {
+  const canvas = document.getElementById('flappyCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+
+  const bird = { x: W * 0.28, y: H / 2, vy: 0, r: 15 };
+  let pipes = [];
+  let score = 0;
+  let gameState = 'ready'; // ready | playing | over
+  let lastTs = performance.now();
+  let started = false;
+
+  const GRAVITY = 0.55;
+  const FLAP = -7.5;
+  const PIPE_W = 55;
+  const PIPE_GAP = 145;
+  const PIPE_SPEED = 2.4;
+  const PIPE_SPACING = 280;
+
+  function spawnPipe() {
+    const minY = 50;
+    const maxY = H - PIPE_GAP - 50;
+    const gapY = Math.random() * (maxY - minY) + minY;
+    pipes.push({ x: W, gapY, gapH: PIPE_GAP, passed: false });
+  }
+
+  function flap() {
+    if (gameState === 'over') return;
+    if (gameState === 'ready') { gameState = 'playing'; started = true; }
+    if (gameState === 'playing') bird.vy = FLAP;
+  }
+
+  function endGame() {
+    if (gameState === 'over') return;
+    gameState = 'over';
+    const pts = score * FLAPPY_PTS_PER_PIPE;
+    if (pts > 0) awardPoints(pts, `(${score} × ${FLAPPY_PTS_PER_PIPE})`);
+    const over = document.getElementById('flappyOver');
+    if (over) {
+      over.style.display = 'flex';
+      over.innerHTML = `
+        <div class="game-over-card">
+          <div style="font-size:28px;font-weight:700;margin-bottom:8px">Игра окончена</div>
+          <div class="text-muted mb">Пройдено колонн: ${score}</div>
+          <div style="font-size:26px;font-weight:700;color:var(--green);margin-bottom:16px">+${pts} pts</div>
+          <button class="btn" onclick="restartFlappy()">Играть снова</button>
+        </div>`;
+    }
+  }
+
+  function update() {
+    if (gameState !== 'playing') return;
+    bird.vy += GRAVITY;
+    bird.y += bird.vy;
+
+    // Spawn
+    if (pipes.length === 0 || pipes[pipes.length - 1].x < W - PIPE_SPACING) spawnPipe();
+
+    // Move
+    for (const p of pipes) p.x -= PIPE_SPEED;
+
+    // Score
+    for (const p of pipes) {
+      if (!p.passed && p.x + PIPE_W < bird.x) {
+        p.passed = true;
+        score++;
+        const el = document.getElementById('flappyScore');
+        if (el) el.textContent = score;
+      }
+    }
+    pipes = pipes.filter(p => p.x + PIPE_W > -10);
+
+    // Collisions
+    if (bird.y + bird.r >= H || bird.y - bird.r <= 0) { endGame(); return; }
+    for (const p of pipes) {
+      if (bird.x + bird.r > p.x && bird.x - bird.r < p.x + PIPE_W) {
+        if (bird.y - bird.r < p.gapY || bird.y + bird.r > p.gapY + p.gapH) { endGame(); return; }
+      }
+    }
+  }
+
+  function drawMoon(cx, cy, r) {
+    // Фон-круг
+    ctx.fillStyle = '#9db2d4';
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    // Обводка кольца
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(cx, cy, r - 1.5, 0, Math.PI * 2); ctx.stroke();
+    // Кратеры
+    ctx.fillStyle = '#ffffff';
+    const craters = [
+      { dx: r * 0.25, dy: -r * 0.42, rr: r * 0.24 },
+      { dx: r * 0.55, dy: r * 0.15, rr: r * 0.2 },
+      { dx: -r * 0.35, dy: r * 0.4, rr: r * 0.16 },
+    ];
+    for (const c of craters) {
+      ctx.beginPath(); ctx.arc(cx + c.dx, cy + c.dy, c.rr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function draw() {
+    // Фон
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#243a5a');
+    g.addColorStop(1, '#131f33');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Колонны
+    for (const p of pipes) {
+      const grd = ctx.createLinearGradient(p.x, 0, p.x + PIPE_W, 0);
+      grd.addColorStop(0, '#6f8fb8');
+      grd.addColorStop(1, '#5678a5');
+      ctx.fillStyle = grd;
+      // верхняя
+      ctx.fillRect(p.x, 0, PIPE_W, p.gapY);
+      // нижняя
+      ctx.fillRect(p.x, p.gapY + p.gapH, PIPE_W, H - p.gapY - p.gapH);
+      // блики
+      ctx.fillStyle = 'rgba(255,255,255,.15)';
+      ctx.fillRect(p.x, 0, 6, p.gapY);
+      ctx.fillRect(p.x, p.gapY + p.gapH, 6, H - p.gapY - p.gapH);
+      // шляпки
+      ctx.fillStyle = '#8aa3c8';
+      ctx.fillRect(p.x - 4, p.gapY - 20, PIPE_W + 8, 20);
+      ctx.fillRect(p.x - 4, p.gapY + p.gapH, PIPE_W + 8, 20);
+    }
+
+    // Луна
+    drawMoon(bird.x, bird.y, bird.r);
+
+    // Ground line
+    ctx.fillStyle = 'rgba(82,136,193,.25)';
+    ctx.fillRect(0, H - 4, W, 4);
+
+    // Hint при готовности
+    if (gameState === 'ready') {
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Кликни, чтобы начать', W / 2, H / 2 + 80);
+    }
+  }
+
+  function loop(ts) {
+    if (!canvas.isConnected) return;
+    if (gameState === 'over') { draw(); return; }
+    const dt = Math.min((ts - lastTs) / 16.67, 3); // нормализуем к 60fps
+    lastTs = ts;
+    // простой шаг с учётом dt (скейлим гравитацию/скорость)
+    if (gameState === 'playing') {
+      const steps = Math.max(1, Math.round(dt));
+      for (let i = 0; i < steps; i++) update();
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // Input
+  const tap = (e) => { e.preventDefault(); flap(); };
+  canvas.addEventListener('click', tap);
+  canvas.addEventListener('touchstart', tap, { passive: false });
+
+  draw(); // начальный кадр
+  requestAnimationFrame(loop);
+}
+
+function restartFlappy() {
+  const wrap = document.querySelector('.view-wrap:last-child');
+  if (wrap) {
+    wrap.innerHTML = renderFlappyGame();
+    startFlappy();
+  }
+}
+
+// ============ GAME: CATCH ============
+function renderCatchGame() {
+  return `
+    <div class="game-wrap">
+      <canvas id="catchCanvas"></canvas>
+      <div class="game-hud">
+        <div style="flex:1">
+          <div class="game-score-label">Счёт</div>
+          <div class="game-score" id="catchScore">0</div>
+        </div>
+        <div style="text-align:right">
+          <div class="game-score-label">Время</div>
+          <div class="game-score" id="catchTime">${CATCH_DURATION}</div>
+        </div>
+      </div>
+      <div class="game-over" id="catchOver" style="display:none"></div>
+    </div>`;
+}
+
+function startCatch() {
+  const canvas = document.getElementById('catchCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+
+  const player = { x: W / 2, y: H - 55, r: 30 };
+  let coins = [];
+  let score = 0;
+  let gameState = 'playing';
+  const startTime = performance.now();
+  let lastTs = startTime;
+  let lastSpawn = 0;
+
+  function spawnCoin() {
+    coins.push({
+      x: 40 + Math.random() * (W - 80),
+      y: -20,
+      r: 16,
+      vy: 2.2 + Math.random() * 1.8,
+    });
+  }
+
+  async function endGame() {
+    if (gameState === 'over') return;
+    gameState = 'over';
+    if (score > 0) await awardPoints(score, `(${score / CATCH_PTS_PER_COIN} × ${CATCH_PTS_PER_COIN})`);
+    const over = document.getElementById('catchOver');
+    if (over) {
+      over.style.display = 'flex';
+      over.innerHTML = `
+        <div class="game-over-card">
+          <div style="font-size:28px;font-weight:700;margin-bottom:8px">Время!</div>
+          <div class="text-muted mb">Поймано монет: ${score / CATCH_PTS_PER_COIN}</div>
+          <div style="font-size:26px;font-weight:700;color:var(--green);margin-bottom:16px">+${score} pts</div>
+          <button class="btn" onclick="restartCatch()">Играть снова</button>
+        </div>`;
+    }
+  }
+
+  function update(dt, now) {
+    // Таймер
+    const elapsed = (now - startTime) / 1000;
+    const left = Math.max(0, CATCH_DURATION - elapsed);
+    const timeEl = document.getElementById('catchTime');
+    if (timeEl) timeEl.textContent = Math.ceil(left);
+    if (left <= 0) { endGame(); return; }
+
+    // Спавн
+    if (now - lastSpawn > 380) { spawnCoin(); lastSpawn = now; }
+
+    // Движение
+    for (const c of coins) c.y += c.vy * dt;
+
+    // Коллизии
+    for (let i = coins.length - 1; i >= 0; i--) {
+      const c = coins[i];
+      const dx = c.x - player.x;
+      const dy = c.y - player.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < c.r + player.r) {
+        score += CATCH_PTS_PER_COIN;
+        coins.splice(i, 1);
+        const el = document.getElementById('catchScore');
+        if (el) el.textContent = score;
+      } else if (c.y > H + 40) {
+        coins.splice(i, 1);
+      }
+    }
+  }
+
+  function draw() {
+    // Фон
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#1a2942');
+    g.addColorStop(1, '#0f1828');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    // Монеты
+    for (const c of coins) {
+      // Круг
+      const grad = ctx.createRadialGradient(c.x - 4, c.y - 4, 2, c.x, c.y, c.r);
+      grad.addColorStop(0, '#ffd54f');
+      grad.addColorStop(1, '#ff8f00');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffb74d'; ctx.lineWidth = 2; ctx.stroke();
+      // Текст "5"
+      ctx.fillStyle = '#3a2800';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('5', c.x, c.y + 1);
+    }
+
+    // Игрок
+    ctx.fillStyle = '#5288c1';
+    ctx.beginPath(); ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#7ba8d4'; ctx.lineWidth = 3; ctx.stroke();
+    // "Лицо" на круге (глазки)
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(player.x - 9, player.y - 5, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(player.x + 9, player.y - 5, 4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function loop(ts) {
+    if (!canvas.isConnected) return;
+    if (gameState === 'over') { draw(); return; }
+    const dt = Math.min((ts - lastTs) / 16.67, 3);
+    lastTs = ts;
+    update(dt, ts);
+    draw();
+    if (gameState !== 'over') requestAnimationFrame(loop);
+  }
+
+  // Управление
+  function handleMove(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    player.x = Math.max(player.r, Math.min(W - player.r, x));
+  }
+  canvas.addEventListener('mousemove', (e) => handleMove(e.clientX));
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); if (e.touches[0]) handleMove(e.touches[0].clientX); }, { passive: false });
+  canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (e.touches[0]) handleMove(e.touches[0].clientX); }, { passive: false });
+
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function restartCatch() {
+  const wrap = document.querySelector('.view-wrap:last-child');
+  if (wrap) {
+    wrap.innerHTML = renderCatchGame();
+    startCatch();
+  }
+}
+
+// ============ GAME: COINFLIP ============
+function renderCoinflipGame() {
+  const u = state.user;
+  const now = Date.now();
+  const cooldown = u?.coinflipNextAt && now < u.coinflipNextAt;
+  const cd = cooldown ? u.coinflipNextAt - now : 0;
+  return `
+    <div class="coinflip-wrap">
+      <div class="coinflip-coin" id="coinElement">🪙</div>
+      <div class="coinflip-result" id="coinflipResult" style="color:${cooldown ? 'var(--red)' : ''}">${cooldown ? `Ждать: ${fmtCountdown(cd)}` : 'Нажми чтобы подбросить'}</div>
+      <button class="btn" id="coinflipBtn" onclick="startCoinflip()" ${cooldown ? 'disabled' : ''} style="max-width:280px">Подбросить</button>
+      <div class="text-small text-muted mt" style="text-align:center;max-width:280px">
+        Удача: +${COINFLIP_WIN_PTS} pts<br>
+        Неудача: ждать 1 минуту
+      </div>
+    </div>`;
+}
+
+function attachCoinflipHandlers() {
+  const u = state.user;
+  if (!u) return;
+  if (u.coinflipNextAt && Date.now() < u.coinflipNextAt) {
+    startCoinflipCountdown(u.coinflipNextAt);
+  }
+}
+
+function startCoinflipCountdown(nextAt) {
+  const interval = setInterval(() => {
+    const btn = document.getElementById('coinflipBtn');
+    const resultEl = document.getElementById('coinflipResult');
+    const coinEl = document.getElementById('coinElement');
+    if (!btn || !resultEl) { clearInterval(interval); return; }
+    const left = nextAt - Date.now();
+    if (left <= 0) {
+      clearInterval(interval);
+      btn.disabled = false;
+      resultEl.textContent = 'Нажми чтобы подбросить';
+      resultEl.style.color = '';
+      if (coinEl) coinEl.textContent = '🪙';
+    } else {
+      resultEl.textContent = `Ждать: ${fmtCountdown(left)}`;
+      resultEl.style.color = 'var(--red)';
+    }
+  }, 500);
+}
+
+async function startCoinflip() {
+  const u = state.user;
+  if (!u) return;
+  if (u.coinflipNextAt && Date.now() < u.coinflipNextAt) {
+    toast(`Подождите ${fmtCountdown(u.coinflipNextAt - Date.now())}`, 'error');
+    return;
+  }
+  const btn = document.getElementById('coinflipBtn');
+  const coinEl = document.getElementById('coinElement');
+  const resultEl = document.getElementById('coinflipResult');
+  if (!btn || !coinEl || !resultEl) return;
+
+  btn.disabled = true;
+  resultEl.textContent = 'Подбрасываем...';
+  resultEl.style.color = '';
+  coinEl.classList.add('spinning');
+
+  await new Promise(r => setTimeout(r, 1500));
+  coinEl.classList.remove('spinning');
+
+  const win = Math.random() < 0.5;
+
+  if (win) {
+    coinEl.textContent = '🌙';
+    resultEl.textContent = `Удача! +${COINFLIP_WIN_PTS} pts`;
+    resultEl.style.color = 'var(--green)';
+    await awardPoints(COINFLIP_WIN_PTS);
+
+    setTimeout(() => {
+      const b = document.getElementById('coinflipBtn');
+      const r = document.getElementById('coinflipResult');
+      const c = document.getElementById('coinElement');
+      if (!b || !r) return;
+      b.disabled = false;
+      r.textContent = 'Нажми чтобы подбросить';
+      r.style.color = '';
+      if (c) c.textContent = '🪙';
+    }, 2000);
+  } else {
+    coinEl.textContent = '❌';
+    resultEl.textContent = 'Неудача...';
+    resultEl.style.color = 'var(--red)';
+
+    const nextAt = Date.now() + COINFLIP_COOLDOWN;
+    try {
+      await update(ref(db, pathUser(state.userId)), { coinflipNextAt: nextAt });
+    } catch (e) { console.warn(e); }
+    startCoinflipCountdown(nextAt);
+  }
+}
+
 // ============ VIEW: MARKET ============
 function renderMarket() {
   return `
@@ -1609,7 +1903,6 @@ function renderMarket() {
     </div>
     <div id="marketList">${renderMarketList()}</div>`;
 }
-
 function renderMarketList() {
   const q = state.marketQuery.trim().toLowerCase();
   const sort = state.marketSort;
@@ -1621,13 +1914,10 @@ function renderMarketList() {
     if (sort === 'new') return (b.createdAt || 0) - (a.createdAt || 0);
     return 0;
   });
-
   if (list.length === 0) return `<div class="empty"><div class="empty-icon">🔍</div><div>Ничего не найдено</div></div>`;
-
   let html = '';
   for (const c of list) {
     const price = getCoinPrice(c);
-    const cap = getCoinMarketCap(c);
     const change = getChangePercent(c.priceHistory);
     const cls = change >= 0 ? 'change-up' : 'change-down';
     const sign = change >= 0 ? '+' : '';
@@ -1646,7 +1936,6 @@ function renderMarketList() {
   }
   return html;
 }
-
 function attachMarketHandlers() {
   const inp = $('marketSearch');
   if (inp && !inp._bound) {
@@ -1658,7 +1947,6 @@ function attachMarketHandlers() {
     });
   }
 }
-
 function setMarketSort(s) {
   state.marketSort = s;
   const listEl = $('marketList');
@@ -1674,7 +1962,6 @@ function renderCreate() {
   const points = u?.points || 0;
   const canCreate = points >= CREATE_COST;
   const previewHtml = _createAvatarData ? `<img src="${_createAvatarData}">` : '📷';
-
   return `
     <div class="card">
       <div class="card-title">Создание монеты</div>
@@ -1684,7 +1971,6 @@ function renderCreate() {
         ${canCreate ? '' : `<br><span style="color:var(--red)">Не хватает ${CREATE_COST - points} pts</span>`}
       </div>
     </div>
-
     <div class="card">
       <div class="field">
         <label>Аватарка</label>
@@ -1706,7 +1992,6 @@ function renderCreate() {
         ${canCreate ? '🚀 Создать монету' : 'Недостаточно поинтов'}
       </button>
     </div>
-
     <div class="card">
       <div class="card-title">Как это работает</div>
       <div class="text-small text-muted">
@@ -1718,7 +2003,6 @@ function renderCreate() {
       </div>
     </div>`;
 }
-
 function attachCreateHandlers() {
   const input = $('avatarInput');
   if (input && !input._bound) {
@@ -1744,8 +2028,7 @@ function attachCreateHandlers() {
       const basePrice = parseFloat($('coinBasePrice').value) || 1;
       if (!name || name.length < 2) { toast('Введите название', 'error'); return; }
       if (!symbol || symbol.length < 2) { toast('Введите символ', 'error'); return; }
-      btn.disabled = true;
-      btn.textContent = 'Создание...';
+      btn.disabled = true; btn.textContent = 'Создание...';
       const id = await createCoin({ name, symbol, description, avatar: _createAvatarData, basePrice });
       if (id) { _createAvatarData = ''; setView('wallet'); }
       else { btn.disabled = false; btn.textContent = '🚀 Создать монету'; }
@@ -1757,14 +2040,12 @@ function attachCreateHandlers() {
 function renderProfile() {
   const u = state.user;
   if (!u) return '<div class="empty">...</div>';
-
   const moon = state.coins.moon;
   let topHolders = [];
   if (moon?.holders) {
     topHolders = Object.entries(moon.holders).map(([uid, amt]) => ({ uid, amt })).sort((a, b) => b.amt - a.amt).slice(0, 10);
   }
   const myCoins = Object.entries(state.coins).filter(([id, c]) => c.creator === state.userId && !c.isMoon).map(([id, c]) => ({ id, ...c }));
-
   const isTg = state.userId.startsWith('tg_');
   const tgBadge = isTg ? `<span class="pill green">✓ Telegram</span>` : `<span class="pill yellow">⚠ local</span>`;
 
@@ -1798,18 +2079,11 @@ function renderProfile() {
       </div>`;
 
   if (state.tgUser) {
-    html += `
-      <div class="divider"></div>
-      <div class="text-small text-muted">
-        🔗 Кошелёк привязан к Telegram-аккаунту<br>
-        Прогресс синхронизируется между устройствами
-      </div>`;
+    html += `<div class="divider"></div>
+      <div class="text-small text-muted">🔗 Кошелёк привязан к Telegram-аккаунту<br>Прогресс синхронизируется между устройствами</div>`;
   } else {
-    html += `
-      <div class="divider"></div>
-      <div class="text-small" style="color:var(--yellow)">
-        ⚠ Откройте приложение через Telegram-бота, чтобы привязать кошелёк к аккаунту. Сейчас прогресс сохраняется только на этом устройстве.
-      </div>`;
+    html += `<div class="divider"></div>
+      <div class="text-small" style="color:var(--yellow)">⚠ Откройте приложение через Telegram-бота, чтобы привязать кошелёк к аккаунту. Сейчас прогресс сохраняется только на этом устройстве.</div>`;
   }
   html += `</div>`;
 
@@ -1830,10 +2104,7 @@ function renderProfile() {
   }
   html += `</div>`;
 
-  // Переводы пользователя
-  const myTransfers = state.transfers
-    .filter(t => t.from === state.userId || t.to === state.userId)
-    .slice(0, 10);
+  const myTransfers = state.transfers.filter(t => t.from === state.userId || t.to === state.userId).slice(0, 10);
   if (myTransfers.length > 0) {
     html += `<div class="card"><div class="card-title">Переводы</div>`;
     for (const t of myTransfers) {
@@ -1845,9 +2116,7 @@ function renderProfile() {
       html += `
         <div class="trade-row">
           <span class="trade-type ${isOut ? 'trade-out' : 'trade-buy'}">${isOut ? 'OUT' : 'IN'}</span>
-          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-            ${isOut ? '→ ' : '← '}${esc(otherName)}
-          </span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${isOut ? '→ ' : '← '}${esc(otherName)}</span>
           <span class="text-muted">${amountStr} ${esc(assetLabel)}</span>
           <span class="text-muted">${fmtTime(t.timestamp)}</span>
         </div>`;
@@ -1883,9 +2152,7 @@ function renderProfile() {
       html += `
         <div class="trade-row">
           <span class="trade-type ${isBuy ? 'trade-buy' : 'trade-sell'}">${isBuy ? 'BUY' : 'SELL'}</span>
-          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-            ${name} · ${esc(t.coinSymbol)}
-          </span>
+          <span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${name} · ${esc(t.coinSymbol)}</span>
           <span class="text-muted">${fmtAmount(t.amount)}</span>
         </div>`;
     }
@@ -1893,7 +2160,6 @@ function renderProfile() {
   html += `</div>`;
   return html;
 }
-
 function attachProfileHandlers() {
   const input = $('profileAvatarInput');
   if (input && !input._bound) {
@@ -1922,7 +2188,6 @@ function attachProfileHandlers() {
 function renderCoinDetail(coinId) {
   const coin = state.coins[coinId];
   if (!coin) return '<div class="empty">Монета не найдена</div>';
-
   const price = getCoinPrice(coin);
   const cap = getCoinMarketCap(coin);
   const change = getChangePercent(coin.priceHistory);
@@ -1940,9 +2205,7 @@ function renderCoinDetail(coinId) {
       <div class="row">
         ${avatarHtml(coin.avatar, coin.symbol?.[0], 'lg')}
         <div style="flex:1;min-width:0">
-          <div style="font-size:18px;font-weight:700">
-            ${esc(coin.name)} ${coin.isMoon ? '<span class="pill moon">MOON</span>' : ''}
-          </div>
+          <div style="font-size:18px;font-weight:700">${esc(coin.name)} ${coin.isMoon ? '<span class="pill moon">MOON</span>' : ''}</div>
           <div class="text-muted text-small">${esc(coin.symbol)} · ${esc(displayName(coin.creator))}</div>
           <div class="text-small" style="margin-top:4px">
             <span style="font-size:22px;font-weight:700">${fmtPrice(price)}</span>
@@ -1977,25 +2240,21 @@ function renderCoinDetail(coinId) {
     </div>`;
 
   if (holding > 0) {
-    html += `
-      <div class="card">
-        <div class="card-title">Отправить монету</div>
-        <div class="btn-row">
-          <button class="btn secondary small" onclick="openSendModalWithCoin('${coinId}')">📤 Отправить ${esc(coin.symbol)}</button>
-        </div>
-      </div>`;
+    html += `<div class="card">
+      <div class="card-title">Отправить монету</div>
+      <div class="btn-row">
+        <button class="btn secondary small" onclick="openSendModalWithCoin('${coinId}')">📤 Отправить ${esc(coin.symbol)}</button>
+      </div>
+    </div>`;
   }
-
   if (isCreator && !coin.isMoon) {
-    html += `
-      <div class="card">
-        <div class="card-title">Управление</div>
-        <div class="btn-row">
-          <button class="btn secondary small" onclick="openEditCoin('${coinId}')">✏️ Редактировать</button>
-        </div>
-      </div>`;
+    html += `<div class="card">
+      <div class="card-title">Управление</div>
+      <div class="btn-row">
+        <button class="btn secondary small" onclick="openEditCoin('${coinId}')">✏️ Редактировать</button>
+      </div>
+    </div>`;
   }
-
   if (holders.length > 0) {
     html += `<div class="card"><div class="card-title">Топ холдеров</div>`;
     for (let i = 0; i < holders.length; i++) {
@@ -2014,7 +2273,6 @@ function renderCoinDetail(coinId) {
   }
   return html;
 }
-
 function renderTradeForm(coinId, mode, coin, holding, points) {
   const price = getCoinPrice(coin);
   if (mode === 'buy') {
@@ -2031,9 +2289,7 @@ function renderTradeForm(coinId, mode, coin, holding, points) {
         <button class="btn secondary small" onclick="setBuyAmount(${points})">Всё</button>
       </div>
       <div class="spacer"></div>
-      <div class="text-small text-muted" id="buyPreview">
-        Примерно получите: ~${fmtAmount(sim100.out)} ${esc(coin.symbol)} за 100 pts
-      </div>
+      <div class="text-small text-muted" id="buyPreview">Примерно получите: ~${fmtAmount(sim100.out)} ${esc(coin.symbol)} за 100 pts</div>
       <div class="spacer"></div>
       <button class="btn" id="buyBtn" onclick="doBuy('${coinId}')">🟢 Купить</button>`;
   }
@@ -2049,13 +2305,10 @@ function renderTradeForm(coinId, mode, coin, holding, points) {
       <button class="btn secondary small" onclick="setSellAmount(${holding})">Всё</button>
     </div>
     <div class="spacer"></div>
-    <div class="text-small text-muted" id="sellPreview">
-      Примерно получите: ~${fmtNum(holding * price, 2)} pts за ${fmtAmount(holding)} ${esc(coin.symbol)}
-    </div>
+    <div class="text-small text-muted" id="sellPreview">Примерно получите: ~${fmtNum(holding * price, 2)} pts за ${fmtAmount(holding)} ${esc(coin.symbol)}</div>
     <div class="spacer"></div>
     <button class="btn red" id="sellBtn" onclick="doSell('${coinId}')" ${holding <= 0 ? 'disabled' : ''}>🔴 Продать</button>`;
 }
-
 function renderChart(history) {
   if (!history || history.length < 2) return '<div class="chart-empty">Пока нет истории цен</div>';
   const w = 100, h = 40;
@@ -2073,7 +2326,6 @@ function renderChart(history) {
     <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
   </svg>`;
 }
-
 function switchTradeTab(mode) {
   const buyTab = $('tabBuy'), sellTab = $('tabSell');
   if (!buyTab || !sellTab) return;
@@ -2091,7 +2343,6 @@ function switchTradeTab(mode) {
   }
   attachCoinHandlers();
 }
-
 function setBuyAmount(v) { const inp = $('buyAmount'); if (inp) { inp.value = Math.floor(v); updateBuyPreview(); } }
 function setSellAmount(v) { const inp = $('sellAmount'); if (inp) { inp.value = Number(v).toFixed(6); updateSellPreview(); } }
 function updateBuyPreview() {
@@ -2110,14 +2361,12 @@ function updateSellPreview() {
   const el = $('sellPreview');
   if (el) el.textContent = `Получите: ~${fmtNum(sim.out, 2)} pts за ${fmtAmount(amt)} ${coin.symbol}`;
 }
-
 function attachCoinHandlers() {
   const buyInp = $('buyAmount');
   if (buyInp && !buyInp._bound) { buyInp._bound = true; buyInp.addEventListener('input', updateBuyPreview); }
   const sellInp = $('sellAmount');
   if (sellInp && !sellInp._bound) { sellInp._bound = true; sellInp.addEventListener('input', updateSellPreview); }
 }
-
 async function doBuy(coinId) {
   const pts = Math.floor(parseFloat($('buyAmount')?.value) || 0);
   if (pts <= 0) { toast('Введите сумму', 'error'); return; }
@@ -2134,16 +2383,12 @@ async function doSell(coinId) {
   await sellCoin(coinId, amt);
   if (btn) { btn.disabled = false; btn.textContent = '🔴 Продать'; }
 }
-
-// Открыть send-модалку с предвыбранной монетой
 function openSendModalWithCoin(coinId) {
   openSendModal();
   setTimeout(() => {
     const sel = $('sendAsset');
     if (sel) {
-      // Найдём option с coin:coinId или moon
-      const value = coinId === 'moon' ? 'moon' : ('coin:' + coinId);
-      sel.value = value;
+      sel.value = coinId === 'moon' ? 'moon' : ('coin:' + coinId);
       sel.dispatchEvent(new Event('change'));
     }
   }, 50);
@@ -2155,7 +2400,6 @@ function openEditCoin(coinId) {
   if (!coin) return;
   closeEditModal();
   _editAvatarData = undefined;
-
   const html = `
     <div class="modal-backdrop" id="editModal" onclick="if(event.target===this)closeEditModal()">
       <div class="modal-box">
@@ -2180,7 +2424,6 @@ function openEditCoin(coinId) {
       </div>
     </div>`;
   document.body.insertAdjacentHTML('beforeend', html);
-
   $('editAvatarInput').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -2189,7 +2432,6 @@ function openEditCoin(coinId) {
       $('editAvatarPreview').innerHTML = `<img src="${_editAvatarData}">`;
     } catch (err) { toast(err.message, 'error'); }
   });
-
   $('saveEditBtn').addEventListener('click', async () => {
     const data = { name: $('editName').value, symbol: $('editSymbol').value, description: $('editDesc').value };
     if (_editAvatarData !== undefined) data.avatar = _editAvatarData;
@@ -2222,6 +2464,9 @@ window.closeSendModal = closeSendModal;
 window.openReceiveModal = openReceiveModal;
 window.closeReceiveModal = closeReceiveModal;
 window.openSendModalWithCoin = openSendModalWithCoin;
+window.startCoinflip = startCoinflip;
+window.restartFlappy = restartFlappy;
+window.restartCatch = restartCatch;
 
 // ============ START ============
 init();
